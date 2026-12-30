@@ -2,8 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 // ON CALL shares the SOS Supabase project for infrastructure only.
 // Product data remains isolated under oc_* tables/functions.
-const supabaseUrl = 'https://cxdqkjvtpilvouwtbgdy.supabase.co';
-const supabaseAnonKey = 'sb_publishable_x_QDbPwZuhbqB1bd58MLvg_ADSiFODN';
+import {supabaseUrl,supabaseAnonKey} from '../catalog-config.js'
 const expectedProjectRef = 'cxdqkjvtpilvouwtbgdy';
 
 let configuredProjectRef = '';
