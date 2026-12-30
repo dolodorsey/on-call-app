@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, type CSSProperties } from 'rea
 import ProviderApply from '../components/ProviderApply';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { supabase, signUp, signIn, signOut, resendConfirmation, getSession, createBooking, getBookings, getProfile, resetPassword, getProviderProfile, toggleAvailability, getProviderBookings, getAvailableOffers, acceptOffer, transitionBooking, createBookingPayment, getBookingPayments, startProviderOnboarding, cancelBooking, rateBooking } from './supabase';
+import { canRequest, supabase, signUp, signIn, signOut, resendConfirmation, getSession, createBooking, getBookings, getProfile, resetPassword, getProviderProfile, toggleAvailability, getProviderBookings, getAvailableOffers, acceptOffer, transitionBooking, createBookingPayment, getBookingPayments, startProviderOnboarding, cancelBooking, rateBooking } from './supabase';
 
 // Haptic feedback for native iOS
 const tap=async(style='Medium')=>{try{const{Haptics,ImpactStyle}=await import('@capacitor/haptics');await Haptics.impact({style:ImpactStyle[style]||ImpactStyle.Medium});}catch{}};
@@ -23,14 +23,24 @@ const inputStyle:CSSProperties = {width:'100%',padding:'14px 16px',background:C.
 const errText:CSSProperties = {fontSize:12,color:C.red,marginTop:4};
 
 /* ─── types ─── */
-const SERVICES = [
-  {name:'Deep Clean',emoji:'🧹',price:85,eta:'45 min'},
-  {name:'Handyman',emoji:'🔧',price:65,eta:'30 min'},
-  {name:'Plumbing',emoji:'🚿',price:95,eta:'35 min'},
-  {name:'Electrician',emoji:'⚡',price:90,eta:'40 min'},
-  {name:'Lawn Care',emoji:'🌿',price:55,eta:'25 min'},
-  {name:'Private Chef',emoji:'👨‍🍳',price:150,eta:'60 min'},
-];
+
+function useCatalog(){
+ const [rows,setRows]=useState<any[]>([])
+ const [message,setMessage]=useState('Loading services…')
+ useEffect(()=>{
+  let current=true
+  async function read(){
+   const {data,error}=await supabase.from('oc_service_catalog').select('id,name,description,category_id,base_price,on_demand_available,scheduled_available,oc_service_categories(name)').eq('is_active',true).order('name')
+   if(error)throw error
+   if(!current)return
+   setRows((data||[]).map((r:any)=>({...r,category:r.oc_service_categories?.name||r.category_id,emoji:'◈',price:r.base_price==null?'Quote':'From $'+Number(r.base_price).toFixed(2),eta:r.on_demand_available?'On demand':'Scheduled'})))
+   setMessage(data?.length?'Catalog preview · Booking closed':'No services listed')
+  }
+  read().catch(()=>{if(current)setMessage('Catalog unavailable. Reopen this screen to retry.')})
+  return ()=>{current=false}
+ },[])
+ return {rows,message}
+}
 
 const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined;
 
@@ -373,20 +383,10 @@ const Landing = ({onGetHelp,onProviderPortal}) => {
         ))}
       </section>
 
-      {/* SERVICES */}
-      <section style={{padding:'48px 24px',borderTop:`1px solid ${C.border}`}}>
-        <h2 style={{fontSize:24,fontWeight:800,textAlign:'center',color:C.text,margin:'0 0 8px'}}>Popular Services</h2>
-        <p style={{textAlign:'center',color:C.muted,fontSize:14,margin:'0 0 32px'}}>Everything you need in one place</p>
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
-          {SERVICES.map((s,i)=>(
-            <div key={s.name} className="anim-pop" style={{...cardStyle,textAlign:'center',padding:20,animationDelay:`${i*0.08}s`}}>
-              <div style={{fontSize:32,marginBottom:8}}>{s.emoji}</div>
-              <div style={{fontSize:14,fontWeight:700,color:C.text,marginBottom:4}}>{s.name}</div>
-              <div style={{fontSize:18,fontWeight:800,color:C.primary}}>${s.price}</div>
-              <div style={{fontSize:11,color:C.muted,marginTop:4}}>~{s.eta}</div>
-            </div>
-          ))}
-        </div>
+
+      <section style={{padding:32,textAlign:'center'}}>
+        <h2>Find a service</h2><p>Browse the catalog and check availability before requesting help.</p>
+        <button style={btn(C.primary)} onClick={onGetHelp}>Explore services</button>
       </section>
 
       {/* SAFETY / TRUST */}
@@ -454,7 +454,12 @@ const CitizenApp = ({userName,userId,onBack}) => {
   const [legalView,setLegalView]=useState<string|null>(null);
   const [selectedService,setSelectedService]=useState(null);
   const [reqStep,setReqStep]=useState(null);
-  const [eta,setEta]=useState(1800);
+
+  const {rows,message}=useCatalog()
+  const SERVICES=rows.slice(0,6)
+  const [address,setAddress]=useState('')
+  const [scheduled,setScheduled]=useState('')
+  const [scheduleMode,setScheduleMode]=useState(false)
   const [notifOpen,setNotifOpen]=useState(false);
   const [bookingHistory,setBookingHistory]=useState([]);
   const [payments,setPayments]=useState<any[]>([]);
@@ -479,61 +484,27 @@ const CitizenApp = ({userName,userId,onBack}) => {
   const cancelSavedBooking=async(bookingId:string)=>{try{await cancelBooking(bookingId);await refreshCustomerData();}catch(error:any){setPaymentError(error.message||'Booking could not be canceled');}};
   const rateSavedBooking=async(bookingId:string,rating:number)=>{try{await rateBooking(bookingId,rating);await refreshCustomerData();}catch(error:any){setPaymentError(error.message||'Rating could not be saved');}};
 
-  useEffect(()=>{
-    if(reqStep!=='tracking') return;
-    const t=setInterval(()=>setEta(p=>Math.max(0,p-1)),1000);
-    return()=>clearInterval(t);
-  },[reqStep]);
 
   const startRequest=(svc)=>{
-    tap();
-    setSelectedService(svc);
-    setReqStep('confirm');
-  };
-
-  const dispatchProvider=async()=>{tap('Heavy');
-    setReqStep('finding');
-    // Get real GPS location
-    let address='GPS Location';
+    if(!svc?.id)return
+    setScheduleMode(!svc.on_demand_available)
+    setScheduled('')
+    setRequestError('')
+    setSelectedService(svc)
+    setReqStep('confirm')
+  }
+  const dispatchProvider=async()=>{
+    if(!userId||!selectedService||!address.trim())return setRequestError('Enter a street address, city and state.')
+    if(scheduleMode&&!(Date.parse(scheduled)>Date.now()))return setRequestError('Select a future appointment.')
+    setReqStep('finding')
     try{
-      if(navigator.geolocation){
-        const pos:GeolocationPosition=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000}));
-        address=`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
-      }
-    }catch{}
-    // Create real booking in Supabase + fire n8n webhook
-    if(userId && selectedService) {
-      try {
-        await createBooking({
-        customer_id: userId,
-        service_name: selectedService.name,
-        category_name: selectedService.category || 'Home Services',
-        address,
-        total_price: selectedService.price || 0,
-        });
-        const data=await getBookings(userId);
-        if(data.length>0)setBookingHistory(data);
-        setRequestError('');
-        setReqStep('found');
-      } catch(error:any) {
-        setRequestError(error.message||'Your request could not be submitted');
-        setReqStep('confirm');
-      }
-    }
-  };
-
-  const startTracking=()=>{
-    setEta(1800);
-    setReqStep('tracking');
-  };
-
-  const cancelRequest=()=>{
-    setReqStep(null);
-    setSelectedService(null);
-  };
-
-  const formatEta=(s)=>`${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
-
+      await createBooking({customer_id:userId,service_id:selectedService.id,address:address.trim(),scheduled_at:scheduleMode?new Date(scheduled).toISOString():undefined})
+      setReqStep(null)
+      setTab('history')
+      refreshCustomerData().catch(()=>setPaymentError('Request sent. Refresh history to see the latest status.'))
+    }catch(e:any){setRequestError(e.message||'Unable to confirm. Check history before retrying.');setReqStep('confirm')}
+  }
+  const cancelRequest=()=>{setReqStep(null);setSelectedService(null)}
   /* ── Service Request Flow overlays ── */
   if(reqStep==='confirm' && selectedService) return (
     <div style={{minHeight:'100dvh',background:C.bg,...flex('column','stretch','flex-start')}}>
@@ -548,193 +519,27 @@ const CitizenApp = ({userName,userId,onBack}) => {
         <div style={{...cardStyle,width:'100%',marginTop:24,marginBottom:24}}>
           <div style={{...flex('row','center','space-between'),marginBottom:12}}>
             <span style={{fontSize:14,color:C.gray}}>Service Price</span>
-            <span style={{fontSize:20,fontWeight:900,color:C.primary}}>${selectedService.price}</span>
+            <span style={{fontSize:20,fontWeight:900,color:C.primary}}>{selectedService.price}</span>
           </div>
-          <div style={{...flex('row','center','space-between'),marginBottom:12}}>
-            <span style={{fontSize:14,color:C.gray}}>Estimated Arrival</span>
-            <span style={{fontSize:16,fontWeight:700,color:C.text}}>~{selectedService.eta}</span>
-          </div>
-          <div style={{...flex('row','center','space-between')}}>
-            <span style={{fontSize:14,color:C.gray}}>Service Fee</span>
-            <span style={{fontSize:14,fontWeight:600,color:C.muted}}>$0.00</span>
-          </div>
+
+          <p>Arrival time and fees depend on availability.</p>
+          <label>Service address<input style={{display:'block',width:'100%',padding:12}} placeholder="Street, city, state ZIP" value={address} onChange={e=>setAddress(e.target.value)}/></label>
+          {selectedService.scheduled_available&&<label><input type="checkbox" disabled={!selectedService.on_demand_available} checked={scheduleMode} onChange={e=>setScheduleMode(e.target.checked)}/> Schedule for later</label>}
+          {scheduleMode&&<input aria-label="Appointment time" type="datetime-local" value={scheduled} onChange={e=>setScheduled(e.target.value)}/>}
         </div>
-        <div style={{width:'100%',padding:'16px 20px',background:`${C.primary}08`,borderRadius:14,marginBottom:24,...flex('row','center','flex-start',10)}}>
-          <span style={{fontSize:18}}>📍</span>
-          <div>
-            <div style={{fontSize:13,fontWeight:600,color:C.text}}>Your current location</div>
-            <div style={{fontSize:11,color:C.muted}}>GPS detected automatically</div>
-          </div>
-        </div>
-        <button onClick={dispatchProvider} style={{...btn(`linear-gradient(135deg, ${C.primary}, ${C.teal})`),width:'100%',fontSize:18,padding:'18px 32px',boxShadow:`0 8px 30px ${C.primary}25`,borderRadius:16}}>📲 Find Provider</button>
+        <p role="status">{message}</p>
+        <button disabled={!canRequest(selectedService.id)} onClick={dispatchProvider} style={btn(C.primary)}>{canRequest(selectedService.id)?'Request service':'Booking unavailable'}</button>
+
         {requestError&&<div style={{fontSize:12,color:C.red,marginTop:12,textAlign:'center'}}>{requestError}</div>}
       </div>
     </div>
   );
 
-  if(reqStep==='finding') return (
-    <div style={{minHeight:'100dvh',background:C.bg,...flex('column','center','center'),padding:40}}>
-      <div style={{position:'relative',width:160,height:160,marginBottom:40}}>
-        <div style={{position:'absolute',inset:0,borderRadius:'50%',border:`2px solid ${C.primary}30`,animation:'pulse-ring 2s ease-out infinite'}}/>
-        <div style={{position:'absolute',inset:20,borderRadius:'50%',border:`2px solid ${C.primary}50`,animation:'pulse-ring 2s ease-out infinite .5s'}}/>
-        <div style={{position:'absolute',inset:40,borderRadius:'50%',border:`2px solid ${C.primary}80`,animation:'pulse-ring 2s ease-out infinite 1s'}}/>
-        <div style={{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',width:40,height:40,borderRadius:'50%',background:`linear-gradient(135deg, ${C.primary}, ${C.teal})`,boxShadow:`0 0 30px ${C.primary}40`,...flex('row','center','center')}}>
-          <span style={{fontSize:20}}>🔍</span>
-        </div>
-      </div>
-      <div style={{fontSize:22,fontWeight:800,color:C.text,marginBottom:8}}>Finding Your Provider...</div>
-      <div style={{fontSize:14,color:C.gray,textAlign:'center'}}>Matching you with the closest verified provider</div>
-      <style>{`@keyframes pulse-ring{0%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}`}</style>
-    </div>
-  );
-
-  if(reqStep==='found') return (
-    <div style={{minHeight:'100dvh',background:C.bg,...flex('column','center','center'),padding:24}}>
-      <div style={{fontSize:48,marginBottom:16,animation:'bounce-in .5s ease'}}>✅</div>
-      <h2 style={{fontSize:24,fontWeight:900,color:C.text,margin:'0 0 8px'}}>Request Submitted</h2>
-      <p style={{fontSize:14,color:C.gray,margin:'0 0 24px'}}>An approved provider can now accept it.</p>
-      <div style={{...cardStyle,width:'100%',maxWidth:360}}>
-        <div style={{...flex('row','center','flex-start',16),marginBottom:20}}>
-          <div style={{width:64,height:64,borderRadius:16,background:`${C.green}12`,...flex('row','center','center'),fontSize:32}}>📡</div>
-          <div>
-            <div style={{fontSize:20,fontWeight:800,color:C.text}}>Matching in progress</div>
-            <div style={{fontSize:13,color:C.gray}}>We will update your booking status.</div>
-          </div>
-        </div>
-        <div style={{...flex('row','center','space-between'),padding:'12px 0',borderTop:`1px solid ${C.border}`}}>
-          <span style={{fontSize:13,color:C.gray}}>Status</span>
-          <span style={{fontSize:16,fontWeight:700,color:C.text}}>Pending</span>
-        </div>
-        <div style={{...flex('row','center','space-between'),padding:'12px 0',borderTop:`1px solid ${C.border}`}}>
-          <span style={{fontSize:13,color:C.gray}}>Specialty</span>
-          <span style={{fontSize:13,fontWeight:600,color:C.text}}>Home Services · Cleaning</span>
-        </div>
-        <div style={{...flex('row','center','space-between'),padding:'12px 0',borderTop:`1px solid ${C.border}`}}>
-          <span style={{fontSize:13,color:C.gray}}>Service</span>
-          <span style={{fontSize:13,fontWeight:600,color:C.text}}>{selectedService?.name}</span>
-        </div>
-      </div>
-      <button onClick={cancelRequest} style={{...btn(C.green),width:'100%',maxWidth:360,fontSize:16,marginTop:24,borderRadius:16}}>View My Bookings</button>
-      <style>{`@keyframes bounce-in{0%{transform:scale(0)}50%{transform:scale(1.2)}100%{transform:scale(1)}}`}</style>
-    </div>
-  );
-
-  if(reqStep==='tracking') return (
-    <div style={{minHeight:'100dvh',background:C.bg,...flex('column','stretch','flex-start')}}>
-      <div style={{padding:'16px 20px',...flex('row','center','space-between')}}>
-        <button onClick={cancelRequest} style={{background:'transparent',border:'none',color:C.gray,fontSize:14,cursor:'pointer'}}>✕ Close</button>
-        <div style={{fontSize:14,fontWeight:700,color:C.green}}>Provider En Route</div>
-        <div style={{width:40}}/>
-      </div>
-      <div style={{flex:1,minHeight:300,background:C.card,margin:'0 20px',borderRadius:20,position:'relative',overflow:'hidden',...flex('column','center','center'),border:`1px solid ${C.border}`}}>
-        <div style={{width:200,height:200,borderRadius:'50%',border:`2px dashed ${C.grayLighter}`,position:'absolute',...flex('column','center','center')}}>
-          <div style={{width:120,height:120,borderRadius:'50%',border:`2px dashed ${C.grayLighter}`,position:'absolute',...flex('column','center','center')}}>
-            <div style={{width:16,height:16,borderRadius:'50%',background:C.primary,boxShadow:`0 0 20px ${C.primary}60`}}/>
-          </div>
-        </div>
-        <div style={{position:'absolute',top:20,right:20,width:12,height:12,borderRadius:'50%',background:C.green,boxShadow:`0 0 12px ${C.green}`}}/>
-        <div style={{position:'absolute',bottom:16,left:16,background:'rgba(255,255,255,0.9)',borderRadius:10,padding:'8px 12px',fontSize:11,color:C.gray,border:`1px solid ${C.border}`}}>📍 Live GPS Tracking</div>
-      </div>
-      <div style={{padding:20}}>
-        <div style={{...cardStyle,...flex('row','center','space-between'),marginBottom:16}}>
-          <div style={flex('row','center','flex-start',12)}>
-            <div style={{width:48,height:48,borderRadius:14,background:`${C.green}12`,...flex('row','center','center'),fontSize:24}}>🛠️</div>
-            <div>
-              <div style={{fontSize:16,fontWeight:700,color:C.text}}>Maria G.</div>
-              <div style={{fontSize:12,color:C.muted}}>⭐ 4.9 · Home Services</div>
-            </div>
-          </div>
-          <div style={{textAlign:'right'}}>
-            <div style={{fontSize:24,fontWeight:900,color:C.primary,fontVariantNumeric:'tabular-nums'}}>{formatEta(eta)}</div>
-            <div style={{fontSize:10,color:C.muted}}>ETA</div>
-          </div>
-        </div>
-        <div style={flex('row','center','center',12)}>
-          <button style={{...btn(C.card,C.text,{flex:1,border:`1px solid ${C.border}`,boxShadow:'0 1px 3px rgba(0,0,0,0.04)'})}}>📞 Call</button>
-          <button style={{...btn(C.card,C.text,{flex:1,border:`1px solid ${C.border}`,boxShadow:'0 1px 3px rgba(0,0,0,0.04)'})}}>💬 Message</button>
-          <button onClick={cancelRequest} style={{...btn(C.card,C.red,{flex:1,border:`1px solid ${C.red}30`})}}>Cancel</button>
-        </div>
-      </div>
-    </div>
-  );
-
-  /* ── Full Service Taxonomy (from ON CALL deck) ── */
-  const SERVICE_TAXONOMY = [
-    { id:'home-services', name:'Home Services', icon:'🏠', color:'#1a6bff', count:7, services:[
-      {name:'Deep Cleaning',description:'Full home deep cleaning service',price:'$85',eta:'45-60 min'},
-      {name:'Handyman',description:'General repairs and installations',price:'$65',eta:'30-45 min'},
-      {name:'Plumbing',description:'Leak repair, drain clearing, fixtures',price:'$95',eta:'30-50 min'},
-      {name:'Electrical',description:'Wiring, outlets, fixture install',price:'$90',eta:'35-50 min'},
-      {name:'HVAC',description:'AC/heating repair and maintenance',price:'$110',eta:'45-60 min'},
-      {name:'Smart Home Setup',description:'Smart devices, WiFi, automation',price:'$75',eta:'60-90 min'},
-      {name:'Appliance Install',description:'Washer, dryer, dishwasher install',price:'$85',eta:'45-75 min'},
-    ]},
-    { id:'personal-care', name:'Personal Care & Wellness', icon:'💆', color:'#a855f7', count:6, services:[
-      {name:'Hair Styling',description:'Professional hair styling at home',price:'$65',eta:'45-60 min'},
-      {name:'Nails',description:'Manicure and pedicure at home',price:'$55',eta:'45-60 min'},
-      {name:'Massage Therapy',description:'Licensed massage therapist',price:'$95',eta:'60-90 min'},
-      {name:'IV Therapy',description:'Hydration and vitamin infusion',price:'$150',eta:'45-60 min'},
-      {name:'Personal Trainer',description:'In-home fitness training',price:'$75',eta:'60 min'},
-      {name:'Makeup Artist',description:'Professional makeup for events',price:'$85',eta:'45-60 min'},
-    ]},
-    { id:'family-childcare', name:'Family & Childcare', icon:'👶', color:'#f59e0b', count:5, services:[
-      {name:'Babysitter',description:'Vetted, experienced childcare',price:'$25/hr',eta:'30-60 min'},
-      {name:'Elder Care',description:'Compassionate elder assistance',price:'$30/hr',eta:'45-60 min'},
-      {name:'Pet Walking',description:'Professional dog walking',price:'$20',eta:'20-30 min'},
-      {name:'Pet Grooming',description:'Full grooming at your door',price:'$65',eta:'60-90 min'},
-      {name:'Tutoring',description:'Academic tutoring all subjects',price:'$45/hr',eta:'Scheduled'},
-    ]},
-    { id:'errands-delivery', name:'Errands & Deliveries', icon:'📦', color:'#ef4444', count:4, services:[
-      {name:'Grocery Run',description:'Grocery shopping and delivery',price:'$25',eta:'30-45 min'},
-      {name:'Pharmacy Pickup',description:'Prescription and OTC pickup',price:'$15',eta:'20-30 min'},
-      {name:'Dry Cleaning',description:'Pickup and delivery service',price:'$20',eta:'Same day'},
-      {name:'Personal Shopping',description:'Last-minute personal shopping',price:'$35',eta:'45-60 min'},
-    ]},
-    { id:'lifestyle-events', name:'Lifestyle & Events', icon:'🎉', color:'#14b8a6', count:6, services:[
-      {name:'Private Chef',description:'Professional chef at your home',price:'$150',eta:'Scheduled'},
-      {name:'Bartender',description:'Professional bartending service',price:'$45/hr',eta:'Scheduled'},
-      {name:'Waitstaff',description:'Professional servers for events',price:'$35/hr',eta:'Scheduled'},
-      {name:'DJ',description:'Professional DJ for your event',price:'$200',eta:'Scheduled'},
-      {name:'Photographer',description:'Professional event photography',price:'$175',eta:'Scheduled'},
-      {name:'Event Planner',description:'Full event coordination',price:'Quote',eta:'Scheduled'},
-    ]},
-    { id:'outdoor-yard', name:'Outdoor & Yard', icon:'🌿', color:'#22c55e', count:5, services:[
-      {name:'Lawn Mowing',description:'Full lawn mowing and edging',price:'$45',eta:'30-45 min'},
-      {name:'Landscaping',description:'Design and maintenance',price:'$85',eta:'60-120 min'},
-      {name:'Pool Cleaning',description:'Full pool service and chemical balance',price:'$75',eta:'45-60 min'},
-      {name:'Power Washing',description:'Driveway, deck, siding wash',price:'$95',eta:'60-90 min'},
-      {name:'Tree Trimming',description:'Professional tree service',price:'$120',eta:'60-120 min'},
-    ]},
-    { id:'seasonal-holiday', name:'Seasonal & Holiday', icon:'🎄', color:'#eab308', count:4, services:[
-      {name:'Holiday Lights',description:'Setup and takedown service',price:'$150',eta:'Scheduled'},
-      {name:'Holiday Decor',description:'Full holiday decorating',price:'$125',eta:'Scheduled'},
-      {name:'Seasonal Organizer',description:'Closet/garage seasonal prep',price:'$65',eta:'60-90 min'},
-      {name:'Firewood Delivery',description:'Seasoned firewood delivered',price:'$55',eta:'30-45 min'},
-    ]},
-    { id:'security-specialty', name:'Security & Specialty', icon:'🛡️', color:'#6366f1', count:5, services:[
-      {name:'Event Security',description:'Professional security personnel',price:'$50/hr',eta:'Scheduled'},
-      {name:'Valet',description:'Professional valet service',price:'$40/hr',eta:'Scheduled'},
-      {name:'Locksmith',description:'Emergency locksmith service',price:'$75',eta:'20-30 min'},
-      {name:'Pest Control',description:'Professional pest treatment',price:'$95',eta:'45-60 min'},
-      {name:'Personal Stylist',description:'Wardrobe consultation',price:'$85',eta:'Scheduled'},
-    ]},
-    { id:'business-office', name:'Business & Office', icon:'🏢', color:'#0ea5e9', count:4, services:[
-      {name:'IT Setup',description:'Office tech setup and support',price:'$85',eta:'45-60 min'},
-      {name:'Office Cleaning',description:'Professional office cleaning',price:'$95',eta:'60-90 min'},
-      {name:'Office Movers',description:'Furniture and equipment moving',price:'$120',eta:'Scheduled'},
-      {name:'Corporate Concierge',description:'Full-service office packages',price:'Quote',eta:'Scheduled'},
-    ]},
-    { id:'pet-care', name:'Pet Care', icon:'🐾', color:'#f97316', count:7, services:[
-      {name:'Pet Walking',description:'Professional daily dog walking',price:'$20',eta:'20-30 min'},
-      {name:'Pet Grooming',description:'Full grooming service at your door',price:'$65',eta:'60-90 min'},
-      {name:'Pet Sitting',description:'In-home overnight pet care',price:'$45',eta:'Scheduled'},
-      {name:'Vet Transport',description:'Safe rides to the vet and back',price:'$35',eta:'30-45 min'},
-      {name:'Pet Training',description:'In-home obedience and behavior training',price:'$75',eta:'60-90 min'},
-      {name:'Pet Boarding',description:'Trusted in-home boarding care',price:'$55',eta:'Scheduled'},
-      {name:'Aquarium & Exotic Care',description:'Specialized care for fish, reptiles, birds',price:'$50',eta:'45-60 min'},
-    ]},
-  ];
-
+  if(reqStep==='finding')return <p role="status">Submitting request…</p>
+  const SERVICE_TAXONOMY=Array.from(new Set(rows.map(r=>r.category_id))).map(id=>{
+    const services=rows.filter(r=>r.category_id===id)
+    return {id,name:services[0].category,services,count:services.length,icon:'◈',color:C.primary}
+  })
   const ServicesScreen = ({onDispatch}) => {
     const [activeCat,setActiveCat] = useState(null);
     const [selectedSvc,setSelectedSvc] = useState(null);
@@ -755,9 +560,9 @@ const CitizenApp = ({userName,userId,onBack}) => {
           </div>
           <div style={{display:'flex',flexDirection:'column',gap:10}}>
             {cat.services.map((s,i)=>{
-              const sel = selectedSvc===s.name;
+              const sel = selectedSvc===s.id;
               return (
-                <button key={s.name} className="anim-rise" onClick={()=>setSelectedSvc(sel?null:s.name)}
+                <button key={s.id} className="anim-rise" onClick={()=>setSelectedSvc(sel?null:s.id)}
                   style={{...cardStyle,textAlign:'left',cursor:'pointer',border:sel?`2px solid ${cat.color}`:`1px solid ${C.border}`,animationDelay:`${i*0.05}s`,transition:'all .2s'}}>
                   <div style={flex('row','center','space-between')}>
                     <div style={{flex:1,minWidth:0}}>
@@ -774,9 +579,10 @@ const CitizenApp = ({userName,userId,onBack}) => {
             })}
           </div>
           {selectedSvc && (
-            <button onClick={()=>onDispatch(cat.services.find(s2=>s2.name===selectedSvc)||{name:selectedSvc,price:'$0',eta:'30 min'})} className="anim-pop"
+
+            <button onClick={()=>onDispatch(cat.services.find(s=>s.id===selectedSvc))} className="anim-pop"
               style={{...btn(`linear-gradient(135deg, ${C.primary}, ${C.teal})`,C.white,{width:'100%',marginTop:20,padding:'16px 28px',fontSize:15,letterSpacing:0.5,borderRadius:16,boxShadow:`0 8px 30px ${C.primary}25`})}}>
-              📲 BOOK NOW
+              Review service
             </button>
           )}
         </div>
@@ -786,7 +592,7 @@ const CitizenApp = ({userName,userId,onBack}) => {
     return (
       <div className="anim-tab" style={{padding:20}}>
         <h2 style={{fontSize:20,fontWeight:800,color:C.text,marginBottom:4}}>All Services</h2>
-        <p style={{fontSize:13,color:C.muted,marginBottom:20}}>57+ services across 10 categories</p>
+        <p style={{fontSize:13,color:C.muted,marginBottom:20}}>{rows.length} services · {message}</p>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
           {SERVICE_TAXONOMY.map((cat,i)=>(
             <button key={cat.id} className="anim-pop" onClick={()=>setActiveCat(cat.id)}
@@ -840,7 +646,7 @@ const CitizenApp = ({userName,userId,onBack}) => {
 
           {/* Main CTA Button */}
           <div style={{...flex('column','center','center'),padding:'20px 20px 12px'}}>
-            <button onClick={()=>startRequest(SERVICES[0])} style={{width:140,height:140,borderRadius:'50%',background:`linear-gradient(135deg, ${C.primary}, ${C.teal})`,border:'none',color:C.white,fontSize:15,fontWeight:900,cursor:'pointer',boxShadow:`0 8px 40px ${C.primary}35`,letterSpacing:0.5,animation:'oc-pulse 2s ease-in-out infinite'}}>
+            <button onClick={()=>setTab('services')} style={{width:140,height:140,borderRadius:'50%',background:`linear-gradient(135deg, ${C.primary}, ${C.teal})`,border:'none',color:C.white,fontSize:15,fontWeight:900,cursor:'pointer',boxShadow:`0 8px 40px ${C.primary}35`,letterSpacing:0.5,animation:'oc-pulse 2s ease-in-out infinite'}}>
               🏠<br/>ON CALL<br/><span style={{fontSize:11,fontWeight:600}}>Book Now</span>
             </button>
           </div>
@@ -848,13 +654,13 @@ const CitizenApp = ({userName,userId,onBack}) => {
 
           {/* Service cards grid */}
           <div style={{padding:'8px 20px'}}>
-            <div style={{fontSize:15,fontWeight:700,color:C.text,marginBottom:12}}>Popular Services</div>
+            <div style={{fontSize:15,fontWeight:700,color:C.text,marginBottom:12}}>{message}</div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:10}}>
               {SERVICES.map((s,i)=>(
-                <button key={s.name} className="anim-pop" onClick={()=>startRequest(s)} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:'14px 8px',cursor:'pointer',textAlign:'center',animationDelay:`${i*0.07}s`,boxShadow:'0 1px 3px rgba(0,0,0,0.04)'}}>
+                <button key={s.id} className="anim-pop" onClick={()=>startRequest(s)} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:'14px 8px',cursor:'pointer',textAlign:'center',animationDelay:`${i*0.07}s`,boxShadow:'0 1px 3px rgba(0,0,0,0.04)'}}>
                   <div style={{fontSize:28,marginBottom:4}}>{s.emoji}</div>
                   <div style={{fontSize:11,color:C.text,fontWeight:600}}>{s.name}</div>
-                  <div style={{fontSize:12,color:C.primary,fontWeight:800}}>${s.price}</div>
+                  <div style={{fontSize:12,color:C.primary,fontWeight:800}}>{s.price}</div>
                 </button>
               ))}
             </div>
@@ -878,7 +684,8 @@ const CitizenApp = ({userName,userId,onBack}) => {
       )}
 
       {tab==='services'&&(
-        <ServicesScreen onDispatch={(svc)=>startRequest({name:svc.name,emoji:'📲',price:typeof svc.price==='string'?parseInt(svc.price.replace(/[^0-9]/g,''))||0:svc.price,eta:svc.eta||'30 min'})} />
+
+        <ServicesScreen onDispatch={startRequest}/>
       )}
 
       {tab==='history'&&(
@@ -1179,3 +986,4 @@ const ProviderDashboard = ({userName,userId,onBack}) => {
 
 const AppWithErrorBoundary = () => React.createElement(OCErrorBoundary, null, React.createElement(App));
 export default AppWithErrorBoundary;
+

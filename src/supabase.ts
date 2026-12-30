@@ -128,19 +128,16 @@ const legacyResolveMarket = (address: string) => {
 
 // Compatibility helper for older call sites. It still uses the controlled catalog/market
 // RPC and now preflights the same verified/live provider supply enforced by the database.
-export const createBooking = async (booking: {
-  customer_id: string; service_id?: string; service_name: string; category_name: string; address: string;
-  lat?: number; lng?: number; total_price: number; scheduled_at?: string;
-}) => {
-  const ocUserId = await getOcUserId(booking.customer_id);
-  if (!ocUserId) throw new Error('No ON CALL customer profile found for this account');
-  let serviceId = booking.service_id || '';
-  if (!serviceId) {
-    const { data: service, error: serviceError } = await supabase.from('oc_service_catalog').select('id').eq('name', booking.service_name).eq('is_active', true).limit(1).maybeSingle();
-    if (serviceError) throw serviceError;
-    serviceId = service?.id || '';
-  }
-  if (!serviceId) throw new Error('Selected ON CALL service is not in the active catalog.');
+// No service is approved for launch by default.
+const approvedIds = new Set<string>()
+export const canRequest=(id:string)=>approvedIds.has(id)
+export const createBooking = async (booking:{customer_id:string;service_id:string;lat?:number;lng?:number;address:string;scheduled_at?:string})=>{
+  const serviceId=booking.service_id
+  if(!canRequest(serviceId))throw new Error('Booking unavailable for this service.')
+  const {data:row,error:lookupError}=await supabase.from('oc_service_catalog').select('id,on_demand_available,scheduled_available').eq('id',serviceId).eq('is_active',true).maybeSingle()
+  if(lookupError)throw lookupError
+  if(!row || !(booking.scheduled_at ? row.scheduled_available && Date.parse(booking.scheduled_at)>Date.now() : row.on_demand_available))throw new Error('Service or time is unavailable.')
+  if(!await getOcUserId(booking.customer_id))throw new Error('Customer profile required.')
   await assertOnCallServiceSupply(serviceId, booking.scheduled_at);
   const market = legacyResolveMarket(booking.address);
   if (!market) throw new Error('Enter a full service address including a supported ON CALL city and state.');
