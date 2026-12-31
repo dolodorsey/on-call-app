@@ -23,6 +23,7 @@ import './on-call-public-app-shell.css'
 import './on-call-reference-upgrade.css'
 import './on-call-app-contract.css'
 import OnCallEntry from './OnCallEntry'
+import ApprovedPricing from './ApprovedPricing'
 import OnCallShellControl from './OnCallShellControl'
 import OnCallSubcategoryRestoreHost from './OnCallSubcategoryRestoreHost'
 import OnCallEnhancementHost from './OnCallEnhancementHost'
@@ -67,6 +68,7 @@ const ProviderApply = lazy(() => import('../components/ProviderApply'))
 const OperationsCommand = lazy(() => import('./OperationsCommand'))
 
 const pathname = window.location.pathname.replace(/\/$/, '') || '/'
+const isApprovedPricing = pathname === '/pricing'
 const isProviderApplication = pathname === '/apply'
 const isProviderActivation = pathname === '/provider/activate'
 const isProviderWorkspace = pathname === '/provider'
@@ -95,7 +97,7 @@ const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('ON CALL root element is missing')
 
 ReactDOM.createRoot(rootElement).render(
-  <React.StrictMode>
+  isApprovedPricing ? <React.StrictMode><RuntimeBoundary><ApprovedPricing/></RuntimeBoundary></React.StrictMode> : <React.StrictMode>
     <RuntimeBoundary>
       <div className="oc-experience" data-app="on-call">
         <OnCallVisualUpgradeHost/>
