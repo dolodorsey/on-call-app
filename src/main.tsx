@@ -22,18 +22,14 @@ import './on-call-sos-structure.css'
 import './on-call-public-app-shell.css'
 import './on-call-reference-upgrade.css'
 import './on-call-app-contract.css'
+import './on-call-parity.css'
 import OnCallEntry from './OnCallEntry'
 import OnCallShellControl from './OnCallShellControl'
-import OnCallSubcategoryRestoreHost from './OnCallSubcategoryRestoreHost'
-import OnCallEnhancementHost from './OnCallEnhancementHost'
-import OnCallVisualUpgradeHost from './OnCallVisualUpgradeHost'
 import CustomerOperationsHost from './CustomerOperationsHost'
-import CustomerCancellationHost from './CustomerCancellationHost'
 import CustomerSettlementReviewHost from './CustomerSettlementReviewHost'
 import CustomerProfileToolsHost from './CustomerProfileToolsHost'
 import CustomerRealtimeBridge from './CustomerRealtimeBridge'
 import CustomerReceiptHost from './CustomerReceiptHost'
-import CustomerCoverageStatusHost from './CustomerCoverageStatusHost'
 import NotificationInboxHost from './NotificationInboxHost'
 import ShareTrackingHost from './ShareTrackingHost'
 import AccountRecoveryHost from './AccountRecoveryHost'
@@ -98,7 +94,6 @@ ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <RuntimeBoundary>
       <div className="oc-experience" data-app="on-call">
-        <OnCallVisualUpgradeHost/>
         {isAuthConfirm ? <AuthConfirmationRoute/> : isPrivacy ? <LegalPage kind="privacy"/> : isTerms ? <LegalPage kind="terms"/> : isSupport ? <SupportCenterRoute/> : <>
           <InteractionContractHost/>
           <MarketplaceTruthHost/>
@@ -107,18 +102,15 @@ ReactDOM.createRoot(rootElement).render(
             <Suspense fallback={<RouteLoading/>}><><OperationsCommand/><ProviderVerificationOpsHost/><MarketplaceOpsAlertsHost/><MarketplaceLaunchReadinessHost/><SupportOpsHost/></></Suspense>
           ) : <>
             <PaymentReadinessHost/>
-            <BookingChatHost/>
             <PushRegistrationHost/>
-            <AccountRecoveryHost/>
-            <AccountDeletionHost/>
-            <NotificationInboxHost/>
+            {(isProviderActivation||isProviderApplication)&&<><AccountRecoveryHost/><AccountDeletionHost/></>}
             {isProviderActivation ? (
               <ProviderAccountActivation/>
             ) : isProviderApplication || isProviderWorkspace ? (
               <Suspense fallback={<RouteLoading />}>
-                {isProviderApplication ? <><ProviderApplicationActivationLinkHost/><ProviderApply/></> : <><ProviderActivationAccessHost/><ProviderCommand/><ProviderVerificationReadinessHost/><ProviderRealtimeBridge/><ProviderIssueHost/><ProviderMatchHost/><ProviderNoShowHost/><ProviderReliabilityHost/><ProviderCustomerTrustHost/></>}
+                {isProviderApplication ? <><ProviderApplicationActivationLinkHost/><ProviderApply/></> : <><ProviderActivationAccessHost/><ProviderCommand/><ProviderVerificationReadinessHost/><ProviderRealtimeBridge/><ProviderMatchHost/><ProviderNoShowHost/><ProviderReliabilityHost/><ProviderCustomerTrustHost/><div className="ocn-rail"><ProviderIssueHost/><AccountRecoveryHost/><AccountDeletionHost/><NotificationInboxHost/><BookingChatHost/></div></>}
               </Suspense>
-            ) : <><OnCallEntry/><OnCallShellControl/><OnCallSubcategoryRestoreHost/><CustomerCoverageStatusHost/><CustomerRealtimeBridge/><OnCallEnhancementHost/><CustomerOperationsHost/><CustomerCancellationHost/><CustomerSettlementReviewHost/><CustomerProfileToolsHost/><CustomerReceiptHost/><ShareTrackingHost/></>}
+            ) : <><OnCallEntry/><OnCallShellControl/><CustomerSettlementReviewHost/><CustomerProfileToolsHost/><div className="ocn-rail"><CustomerRealtimeBridge/><AccountRecoveryHost/><AccountDeletionHost/><NotificationInboxHost/><BookingChatHost/><ShareTrackingHost/><CustomerReceiptHost/><CustomerOperationsHost/></div></>}
           </>}
         </>}
       </div>

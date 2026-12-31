@@ -1,3 +1,4 @@
+// NOT MOUNTED since 2026-12-30: every service now opens directly from OnCallMarketplace.
 import React, { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 

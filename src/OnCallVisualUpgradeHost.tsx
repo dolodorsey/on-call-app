@@ -1,3 +1,4 @@
+// NOT MOUNTED since 2026-12-30: its video address is dead and its bottom menu did not work. The animation is now public/motion/on-call.mp4.
 import { useEffect } from 'react'
 
 const ON_CALL_MOTION = 'https://woqlhjodiedyqfvzweoe.supabase.co/storage/v1/object/public/animations/on-call-ani-.mp4'

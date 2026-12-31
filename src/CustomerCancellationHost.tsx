@@ -1,3 +1,4 @@
+// NOT MOUNTED since 2026-12-30: cancellation, with its fee, is in the booking tracker.
 import { useEffect,useState } from 'react'
 import { supabase } from './supabase'
 

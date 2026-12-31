@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { supabase } from '../src/supabase';
 
-const SERVICES=[
+// Shown only until the live catalog loads, or if it cannot be reached.
+const FALLBACK_SERVICES=[
  {cat:'Home Care',items:['Deep Home Clean','Standard Home Clean','Move-In / Move-Out Clean','Laundry & Fold','Home Organization','Trash Bin Cleaning']},
  {cat:'Repairs & Maintenance',items:['Handyman','Plumbing Help','Electrical Help','HVAC Service','Appliance Repair','Furniture Assembly']},
  {cat:'Outdoor & Property',items:['Lawn Cut & Edge','Landscaping','Pressure Washing','Gutter Cleaning','Junk Removal','Storm & Seasonal Cleanup']},
@@ -22,7 +24,15 @@ const labelStyle={display:'block',fontSize:10,fontWeight:800,textTransform:'uppe
 const checkStyle={display:'flex',gap:11,alignItems:'flex-start',marginTop:10,padding:'15px 17px',background:'#edf5ff',border:'1px solid #cfe2ff',borderRadius:15};
 const statusCopy=status=>status==='approved'?'Approved — activate Provider Command':status==='reviewing'?'Under review':status==='rejected'?'Review closed':'Application submitted';
 
+async function loadServices(){
+ const[cats,items]=await Promise.all([supabase.from('oc_service_categories').select('id,name').eq('is_active',true).order('sort_order'),supabase.from('oc_service_catalog').select('category_id,name').eq('is_active',true).order('sort_order')]);
+ if(cats.error||items.error||!items.data?.length)return null;
+ return cats.data.map(c=>({cat:c.name,items:items.data.filter(s=>s.category_id===c.id).map(s=>s.name)})).filter(g=>g.items.length);
+}
+
 export default function ProviderApply(){
+ const[SERVICES,setServices]=useState(FALLBACK_SERVICES);
+ useEffect(()=>{let live=true;loadServices().then(list=>{if(!live||!list)return;setServices(list);const names=new Set(list.flatMap(g=>g.items));setForm(prev=>({...prev,services_requested:prev.services_requested.filter(x=>names.has(x))}))}).catch(()=>{});return()=>{live=false}},[]);
  const[step,setStep]=useState(0);const[form,setForm]=useState({first_name:'',last_name:'',email:'',phone:'',city:'',state:'',zip_code:'',services_requested:[],years_experience:'',experience_description:'',has_vehicle:false,vehicle_type:'',background_check_consent:false,license_attested:false,insurance_attested:false,terms_accepted:false,certifications:'',license_details:'',insurance_details:''});const[submitting,setSubmitting]=useState(false);const[result,setResult]=useState(null);const[error,setError]=useState('');const[receipt,setReceipt]=useState(null);const[statusBusy,setStatusBusy]=useState(false);
  const u=(key,value)=>setForm(prev=>({...prev,[key]:value}));const toggleSvc=service=>setForm(prev=>({...prev,services_requested:prev.services_requested.includes(service)?prev.services_requested.filter(x=>x!==service):[...prev.services_requested,service]}));
  const canNext=()=>step===0?Boolean(form.first_name&&form.last_name&&form.email&&form.phone&&form.city&&form.state):step===1?form.services_requested.length>0:step===2?Boolean(form.years_experience&&form.background_check_consent&&form.license_attested&&form.insurance_attested&&form.terms_accepted):true;

@@ -1,3 +1,4 @@
+// NOT MOUNTED since 2026-12-30: it opened the same panels as CustomerProfileToolsHost, one on top of the other.
 import React,{useEffect,useState}from'react'
 import{Elements,PaymentElement,useElements,useStripe}from'@stripe/react-stripe-js'
 import{loadStripe}from'@stripe/stripe-js'

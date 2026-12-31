@@ -1,3 +1,4 @@
+// NOT MOUNTED. The live app is src/main.tsx > OnCallEntry > OnCallMarketplace. Kept as history; edits here change nothing.
 import React, { useState, useEffect, useCallback, type CSSProperties } from 'react';
 import ProviderApply from '../components/ProviderApply';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';

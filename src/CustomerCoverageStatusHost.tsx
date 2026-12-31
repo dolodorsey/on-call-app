@@ -1,3 +1,4 @@
+// NOT MOUNTED since 2026-12-30: OnCallMarketplace shows open or closed from the launch list.
 import { useEffect,useMemo,useState } from 'react'
 
 type CoverageRow={
