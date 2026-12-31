@@ -26,7 +26,7 @@ export default function ServiceMap({center,zoom=12,pins=[],onPick,fit=false,labe
   import('leaflet').then(module=>{
    if(gone||!box.current||map.current)return
    const L=(module as any).default||module;lib.current=L
-   const m:Leaflet.Map=L.map(box.current,{zoomControl:Boolean(onPick)||fit,attributionControl:true,scrollWheelZoom:false}).setView(center,zoom)
+   const m:Leaflet.Map=L.map(box.current,{zoomControl:Boolean(onPick)||fit,attributionControl:true,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView(center,zoom)
    map.current=m;m.attributionControl.setPrefix(false)
    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'ocn-tiles',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m)
    layer.current=L.layerGroup().addTo(m)
@@ -35,7 +35,7 @@ export default function ServiceMap({center,zoom=12,pins=[],onPick,fit=false,labe
   }).catch(()=>{})
   return()=>{gone=true;map.current?.remove();map.current=null}
  },[])
- useEffect(()=>{map.current?.setView(center,Math.max(zoom,map.current.getZoom()))},[center[0],center[1]])
+ useEffect(()=>{map.current?.setView(center,Math.max(zoom,map.current.getZoom()),{animate:false})},[center[0],center[1]])
  useEffect(draw,[JSON.stringify(pins)])
  return <div ref={box} className="ocn-map" role={onPick?'application':'img'} aria-label={label}/>
 }
