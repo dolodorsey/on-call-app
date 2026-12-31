@@ -1,0 +1,668 @@
+[
+  {
+    "id": "plumber",
+    "name": "Plumber",
+    "services": [
+      {
+        "name": "Plumbing Help",
+        "serviceId": "plumbing"
+      },
+      {
+        "name": "Leak diagnosis and repair",
+        "serviceId": null
+      },
+      {
+        "name": "Clogged drain service",
+        "serviceId": null
+      },
+      {
+        "name": "Toilet repair",
+        "serviceId": null
+      },
+      {
+        "name": "Faucet and fixture repair",
+        "serviceId": null
+      },
+      {
+        "name": "Water heater service",
+        "serviceId": null
+      },
+      {
+        "name": "Pipe repair",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "electrician",
+    "name": "Electrician",
+    "services": [
+      {
+        "name": "Electrical Help",
+        "serviceId": "electrician"
+      },
+      {
+        "name": "Outlet and switch repair",
+        "serviceId": null
+      },
+      {
+        "name": "Lighting installation",
+        "serviceId": null
+      },
+      {
+        "name": "Breaker troubleshooting",
+        "serviceId": null
+      },
+      {
+        "name": "Electrical diagnosis",
+        "serviceId": null
+      },
+      {
+        "name": "Ceiling fan installation",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "hvac_technician",
+    "name": "HVAC Technician",
+    "services": [
+      {
+        "name": "HVAC Service",
+        "serviceId": "hvac"
+      },
+      {
+        "name": "AC diagnosis and repair",
+        "serviceId": null
+      },
+      {
+        "name": "Heating diagnosis and repair",
+        "serviceId": null
+      },
+      {
+        "name": "HVAC maintenance",
+        "serviceId": null
+      },
+      {
+        "name": "Thermostat installation",
+        "serviceId": null
+      },
+      {
+        "name": "Furnace service",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "locksmith",
+    "name": "Locksmith",
+    "services": [
+      {
+        "name": "Residential lockout",
+        "serviceId": null
+      },
+      {
+        "name": "Rekeying",
+        "serviceId": null
+      },
+      {
+        "name": "Lock repair",
+        "serviceId": null
+      },
+      {
+        "name": "Lock replacement",
+        "serviceId": null
+      },
+      {
+        "name": "Smart lock installation",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "handyman",
+    "name": "Handyman",
+    "services": [
+      {
+        "name": "Furniture Assembly",
+        "serviceId": "furniture_assembly"
+      },
+      {
+        "name": "Handyman",
+        "serviceId": "handyman"
+      },
+      {
+        "name": "Minor door and fixture repairs",
+        "serviceId": null
+      },
+      {
+        "name": "General household maintenance",
+        "serviceId": null
+      },
+      {
+        "name": "Shelf and picture mounting",
+        "serviceId": null
+      },
+      {
+        "name": "Minor wall patching",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "appliance_technician",
+    "name": "Appliance Repair Technician",
+    "services": [
+      {
+        "name": "Appliance Repair",
+        "serviceId": "appliance"
+      },
+      {
+        "name": "Refrigerator repair",
+        "serviceId": null
+      },
+      {
+        "name": "Washer repair",
+        "serviceId": null
+      },
+      {
+        "name": "Dryer repair",
+        "serviceId": null
+      },
+      {
+        "name": "Dishwasher repair",
+        "serviceId": null
+      },
+      {
+        "name": "Oven and range repair",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "garage_door_technician",
+    "name": "Garage Door Technician",
+    "services": [
+      {
+        "name": "Garage door repair",
+        "serviceId": null
+      },
+      {
+        "name": "Opener service",
+        "serviceId": null
+      },
+      {
+        "name": "Garage door installation",
+        "serviceId": null
+      },
+      {
+        "name": "Safety inspection",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "house_cleaner",
+    "name": "House Cleaner",
+    "services": [
+      {
+        "name": "Deep Home Clean",
+        "serviceId": "deep_clean"
+      },
+      {
+        "name": "Move-In / Move-Out Clean",
+        "serviceId": "move_clean"
+      },
+      {
+        "name": "Standard Home Clean",
+        "serviceId": "standard_clean"
+      },
+      {
+        "name": "Trash Bin Cleaning",
+        "serviceId": "trash_bin"
+      },
+      {
+        "name": "Recurring house cleaning",
+        "serviceId": null
+      },
+      {
+        "name": "Airbnb turnover cleaning",
+        "serviceId": null
+      },
+      {
+        "name": "Residential post-construction cleaning",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "carpet_cleaner",
+    "name": "Carpet Cleaner",
+    "services": [
+      {
+        "name": "Carpet cleaning",
+        "serviceId": null
+      },
+      {
+        "name": "Rug cleaning",
+        "serviceId": null
+      },
+      {
+        "name": "Upholstery cleaning",
+        "serviceId": null
+      },
+      {
+        "name": "Spot and stain treatment",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "window_cleaner",
+    "name": "Window Cleaner",
+    "services": [
+      {
+        "name": "Interior window cleaning",
+        "serviceId": null
+      },
+      {
+        "name": "Exterior window cleaning",
+        "serviceId": null
+      },
+      {
+        "name": "Screen cleaning",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "pressure_washing",
+    "name": "Pressure Washing Specialist",
+    "services": [
+      {
+        "name": "Pressure Washing",
+        "serviceId": "pressure_wash"
+      },
+      {
+        "name": "Driveway washing",
+        "serviceId": null
+      },
+      {
+        "name": "Patio and deck washing",
+        "serviceId": null
+      },
+      {
+        "name": "Siding soft wash",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "pest_control",
+    "name": "Pest Control Specialist",
+    "services": [
+      {
+        "name": "General pest inspection",
+        "serviceId": null
+      },
+      {
+        "name": "Rodent control",
+        "serviceId": null
+      },
+      {
+        "name": "Termite inspection",
+        "serviceId": null
+      },
+      {
+        "name": "Preventive pest treatment",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "junk_removal",
+    "name": "Junk Removal Specialist",
+    "services": [
+      {
+        "name": "Haul Away",
+        "serviceId": "haul_dump"
+      },
+      {
+        "name": "Junk Removal",
+        "serviceId": "junk_removal"
+      },
+      {
+        "name": "Furniture removal",
+        "serviceId": null
+      },
+      {
+        "name": "Appliance haul-away",
+        "serviceId": null
+      },
+      {
+        "name": "Property cleanout",
+        "serviceId": null
+      },
+      {
+        "name": "Debris removal",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "professional_organizer",
+    "name": "Professional Organizer",
+    "services": [
+      {
+        "name": "Home Organization",
+        "serviceId": "home_organization"
+      },
+      {
+        "name": "Closet organization",
+        "serviceId": null
+      },
+      {
+        "name": "Garage organization",
+        "serviceId": null
+      },
+      {
+        "name": "Kitchen organization",
+        "serviceId": null
+      },
+      {
+        "name": "Storage organization",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "landscaper",
+    "name": "Landscaper",
+    "services": [
+      {
+        "name": "Landscaping",
+        "serviceId": "landscaping"
+      },
+      {
+        "name": "Lawn Cut & Edge",
+        "serviceId": "lawn_cut"
+      },
+      {
+        "name": "Storm & Seasonal Cleanup",
+        "serviceId": "snow_storm"
+      },
+      {
+        "name": "Lawn mowing",
+        "serviceId": null
+      },
+      {
+        "name": "Edging and trimming",
+        "serviceId": null
+      },
+      {
+        "name": "Yard cleanup",
+        "serviceId": null
+      },
+      {
+        "name": "Mulch installation",
+        "serviceId": null
+      },
+      {
+        "name": "Planting",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "tree_service",
+    "name": "Tree Service Professional",
+    "services": [
+      {
+        "name": "Tree trimming",
+        "serviceId": null
+      },
+      {
+        "name": "Tree removal",
+        "serviceId": null
+      },
+      {
+        "name": "Stump grinding",
+        "serviceId": null
+      },
+      {
+        "name": "Tree inspection",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "gutter_specialist",
+    "name": "Gutter Specialist",
+    "services": [
+      {
+        "name": "Gutter Cleaning",
+        "serviceId": "gutter_clean"
+      },
+      {
+        "name": "Gutter repair",
+        "serviceId": null
+      },
+      {
+        "name": "Gutter installation",
+        "serviceId": null
+      },
+      {
+        "name": "Downspout service",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "pool_technician",
+    "name": "Pool Technician",
+    "services": [
+      {
+        "name": "Pool cleaning",
+        "serviceId": null
+      },
+      {
+        "name": "Water testing and balancing",
+        "serviceId": null
+      },
+      {
+        "name": "Pool equipment service",
+        "serviceId": null
+      },
+      {
+        "name": "Pool filter maintenance",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "painter",
+    "name": "Painter",
+    "services": [
+      {
+        "name": "Interior painting",
+        "serviceId": null
+      },
+      {
+        "name": "Exterior painting",
+        "serviceId": null
+      },
+      {
+        "name": "Paint touch-up",
+        "serviceId": null
+      },
+      {
+        "name": "Cabinet painting",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "carpenter",
+    "name": "Carpenter",
+    "services": [
+      {
+        "name": "Cabinet and shelf installation",
+        "serviceId": null
+      },
+      {
+        "name": "Trim and molding",
+        "serviceId": null
+      },
+      {
+        "name": "Woodwork repair",
+        "serviceId": null
+      },
+      {
+        "name": "Custom carpentry",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "flooring_specialist",
+    "name": "Flooring Specialist",
+    "services": [
+      {
+        "name": "Hardwood installation",
+        "serviceId": null
+      },
+      {
+        "name": "Laminate installation",
+        "serviceId": null
+      },
+      {
+        "name": "Tile installation",
+        "serviceId": null
+      },
+      {
+        "name": "Carpet installation",
+        "serviceId": null
+      },
+      {
+        "name": "Flooring repair",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "roofing_specialist",
+    "name": "Roofing Specialist",
+    "services": [
+      {
+        "name": "Roof inspection",
+        "serviceId": null
+      },
+      {
+        "name": "Roof repair",
+        "serviceId": null
+      },
+      {
+        "name": "Roof replacement planning",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "drywall_specialist",
+    "name": "Drywall Specialist",
+    "services": [
+      {
+        "name": "Drywall patching",
+        "serviceId": null
+      },
+      {
+        "name": "Drywall repair",
+        "serviceId": null
+      },
+      {
+        "name": "Drywall installation",
+        "serviceId": null
+      },
+      {
+        "name": "Finishing",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "home_technology",
+    "name": "Home Technology Installer",
+    "services": [
+      {
+        "name": "Gaming & Entertainment Setup",
+        "serviceId": "gaming_setup"
+      },
+      {
+        "name": "Smart Home Installation",
+        "serviceId": "smart_home"
+      },
+      {
+        "name": "TV Mounting",
+        "serviceId": "tv_mount"
+      },
+      {
+        "name": "Wi-Fi Setup & Troubleshooting",
+        "serviceId": "wifi_setup"
+      },
+      {
+        "name": "Home network installation",
+        "serviceId": null
+      },
+      {
+        "name": "Home theater installation",
+        "serviceId": null
+      },
+      {
+        "name": "Smart home device setup",
+        "serviceId": null
+      },
+      {
+        "name": "Residential security camera setup",
+        "serviceId": null
+      }
+    ]
+  },
+  {
+    "id": "mover",
+    "name": "Moving Professional",
+    "services": [
+      {
+        "name": "Delivery + Assembly",
+        "serviceId": "assembly_delivery"
+      },
+      {
+        "name": "Moving Labor",
+        "serviceId": "moving_labor"
+      },
+      {
+        "name": "Packing & Unpacking",
+        "serviceId": "packing"
+      },
+      {
+        "name": "Local moving",
+        "serviceId": null
+      },
+      {
+        "name": "Heavy lifting",
+        "serviceId": null
+      },
+      {
+        "name": "Loading and unloading",
+        "serviceId": null
+      },
+      {
+        "name": "Furniture moving",
+        "serviceId": null
+      },
+      {
+        "name": "Packing and unpacking",
+        "serviceId": null
+      }
+    ]
+  }
+]
