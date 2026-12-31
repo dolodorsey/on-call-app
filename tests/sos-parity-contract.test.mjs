@@ -6,7 +6,8 @@ const up=read('supabase/pending/20261230_on_call_sos_parity.up.sql'),down=read('
 const app=read('src/OnCallMarketplace.tsx'),client=read('src/marketplace-client.ts'),provider=read('src/ProviderCommand.tsx'),offer=read('src/ProviderMatchHost.tsx'),main=read('src/main.tsx')
 
 test('launch list ships empty and the test-only files stay out of migrations',()=>{
- assert.doesNotMatch(up,/insert into (public\.)?oc_service_launch/i)
+ assert.equal([...up.matchAll(/insert into (public\.)?oc_service_launch\(/gi)].length,1,'only the admin switch may write the launch list')
+ assert.match(up,/oc_ops_set_service_open[\s\S]*?access_level in\('owner','admin'\)/)
  assert.match(up,/before insert on public\.oc_bookings[\s\S]*?oc_service_launch_guard/i)
  assert.ok(!fs.readdirSync(new URL('../supabase/migrations',import.meta.url)).some(f=>f.includes('sos_parity')))
  assert.match(down,/oc_service_launch_retired/)

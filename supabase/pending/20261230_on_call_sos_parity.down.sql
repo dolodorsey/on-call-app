@@ -3,7 +3,7 @@ begin;
 set local check_function_bodies=off; -- one restored function was already broken; restore it as it was
 drop trigger if exists oc_a_service_launch_guard on public.oc_bookings;
 drop trigger if exists oc_completion_proof_guard on public.oc_bookings;
-drop function if exists private.oc_service_launch_guard(),private.oc_completion_proof_guard(),public.oc_open_services(),public.oc_booking_live(uuid),public.oc_provider_submit_proof(uuid,text),public.oc_ops_live_board(),public.oc_quote_service(text,double precision,double precision);
+drop function if exists private.oc_service_launch_guard(),private.oc_completion_proof_guard(),public.oc_open_services(),public.oc_booking_live(uuid),public.oc_provider_submit_proof(uuid,text),public.oc_ops_live_board(),public.oc_join(text),public.oc_ops_applications(),public.oc_ops_launch_list(),public.oc_ops_set_service_open(text,boolean),public.oc_quote_service(text,double precision,double precision);
 drop function if exists public.oc_request_service(text,text,text,text,double precision,double precision,numeric,text,timestamp,text,text);
 drop function if exists private.oc_market_timezone(text),private.oc_quote(text,double precision,double precision);
 drop index if exists public.oc_bookings_customer_request_key;
@@ -153,4 +153,5 @@ begin
 end;
 $function$
 ;
+alter table if exists public.oc_service_launch_log rename to oc_service_launch_log_retired;
 commit;

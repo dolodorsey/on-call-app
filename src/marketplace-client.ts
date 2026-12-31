@@ -129,8 +129,12 @@ export async function loadLiveView(bookingId: string): Promise<LiveView | null> 
 }
 
 export async function loadMarketplaceProfile(authId: string) {
-  const { data, error } = await supabase.from('oc_users').select('*').eq('auth_id', authId).single()
+  const read = () => supabase.from('oc_users').select('*').eq('auth_id', authId).maybeSingle()
+  let { data, error } = await read()
+  // One login can already exist from S.O.S. The first ON CALL sign-in adds the customer profile.
+  if (!error && !data) { await supabase.rpc('oc_join'); ({ data, error } = await read()) }
   if (error) throw error
+  if (!data) throw new Error('This sign-in has no ON CALL profile yet. Contact support and we will connect it.')
   return data
 }
 

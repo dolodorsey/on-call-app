@@ -124,6 +124,7 @@ function AuthPanel({ onReady }: { onReady: () => void }) {
     try {
       if (mode === 'signup') {
         const result = await signUp(email.trim(), password, name.trim(), 'provider')
+        if (result.user && result.user.identities?.length === 0) throw new Error('This email already has a login. Sign in with it, or reset the password.')
         if (!result.session) {
           setNotice('Provider account created. Confirm your email, then sign in here using the same email as your provider application.')
           setMode('signin')
@@ -231,6 +232,7 @@ export default function ProviderCommand() {
     const current = await getSession(); setSession(current)
     if (!current?.user) { setPortal(null); setBooting(false); return }
     let status = await providerRpc<PortalStatus>('oc_provider_portal_status')
+    if (status.state === 'account_missing') { const joined = await supabase.rpc('oc_join'); if (!joined.error) status = await providerRpc<PortalStatus>('oc_provider_portal_status') }
     if (status.state === 'application' && ['approved', 'accepted', 'active'].includes(status.application_status || '')) {
       const activated = await providerRpc<{ activated?: boolean }>('oc_provider_activate_approved_application')
       if (activated.activated) status = await providerRpc<PortalStatus>('oc_provider_portal_status')

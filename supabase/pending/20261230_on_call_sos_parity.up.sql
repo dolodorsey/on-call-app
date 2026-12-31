@@ -256,4 +256,45 @@ begin
 end $$;
 revoke all on function public.oc_ops_live_board() from public,anon; grant execute on function public.oc_ops_live_board() to authenticated,service_role;
 
+
+-- People who already have a login on this shared project (from S.O.S., for example) can still join ON CALL.
+create or replace function public.oc_join(p_full_name text default null) returns uuid language plpgsql security definer set search_path to 'pg_catalog','public' as $function$
+declare v uuid; a auth.users%rowtype; v_name text;
+begin
+  select id into v from public.oc_users where auth_id=auth.uid(); if v is not null then return v; end if;
+  select * into a from auth.users where id=auth.uid(); if not found or a.email is null then raise exception 'Sign in first' using errcode='42501'; end if;
+  v_name:=left(trim(coalesce(nullif(trim(p_full_name),''),a.raw_user_meta_data->>'full_name','')),120);
+  insert into public.oc_users(auth_id,email,full_name,first_name,last_name,role,status) values(a.id,a.email,nullif(v_name,''),nullif(split_part(v_name,' ',1),''),nullif(trim(substr(v_name,length(split_part(v_name,' ',1))+1)),''),'customer','active') returning id into v;
+  return v;
+end $function$;
+
+-- Admin dashboard: see every service and open or close it. Owner and admin operators only; every change is recorded.
+create table if not exists public.oc_service_launch_log(id bigint generated always as identity primary key,service_id text not null,is_open boolean not null,changed_by text not null,changed_at timestamptz not null default now());
+alter table public.oc_service_launch_log enable row level security; revoke all on public.oc_service_launch_log from anon,authenticated; grant all on public.oc_service_launch_log to service_role;
+create or replace function public.oc_ops_launch_list() returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog','public','private' as $function$
+begin
+  if not private.is_marketplace_operator(auth.uid()) then raise exception 'Operator access required' using errcode='42501'; end if;
+  return (select jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'category',c.name,'price',s.base_price,'unit',s.pricing_unit,'open',coalesce(l.is_open,false),'opened_by',l.opened_by,'ready',(select count(*) from public.oc_provider_services ps where ps.service_id=s.id and ps.is_active and private.oc_provider_service_dispatch_ready(ps.provider_id,s.id))) order by c.sort_order,s.sort_order)
+    from public.oc_service_catalog s join public.oc_service_categories c on c.id=s.category_id left join public.oc_service_launch l on l.service_id=s.id where s.is_active);
+end $function$;
+create or replace function public.oc_ops_set_service_open(p_service_id text,p_open boolean) returns boolean language plpgsql security definer set search_path to 'pg_catalog','public','private' as $function$
+declare v_email text;
+begin
+  select email into v_email from private.marketplace_operators where auth_id=auth.uid() and is_active and access_level in('owner','admin');
+  if v_email is null then raise exception 'Owner or admin access required' using errcode='42501'; end if;
+  if p_open is null or not exists(select 1 from public.oc_service_catalog where id=p_service_id and is_active) then raise exception 'Service not found'; end if;
+  insert into public.oc_service_launch(service_id,is_open,opened_by) values(p_service_id,p_open,v_email) on conflict(service_id) do update set is_open=excluded.is_open,opened_by=excluded.opened_by;
+  insert into public.oc_service_launch_log(service_id,is_open,changed_by) values(p_service_id,p_open,v_email);
+  return p_open;
+end $function$;
+-- The old admin list left out the four consent answers, so Approve could never be pressed.
+create or replace function public.oc_ops_applications() returns setof public.oc_provider_applications language plpgsql stable security definer set search_path to 'pg_catalog','public','private' as $function$
+declare r public.oc_provider_applications%rowtype;
+begin
+  if not private.is_marketplace_operator(auth.uid()) then raise exception 'Operator access required' using errcode='42501'; end if;
+  for r in select * from public.oc_provider_applications order by created_at desc limit 500 loop r:=jsonb_populate_record(r,'{"status_token_hash":null,"source_ip_hash":null}'::jsonb); return next r; end loop;
+end $function$;
+revoke all on function public.oc_ops_applications() from public,anon,authenticated; grant execute on function public.oc_ops_applications() to authenticated,service_role;
+revoke all on function public.oc_join(text),public.oc_ops_launch_list(),public.oc_ops_set_service_open(text,boolean) from public,anon,authenticated;
+grant execute on function public.oc_join(text),public.oc_ops_launch_list(),public.oc_ops_set_service_open(text,boolean) to authenticated,service_role;
 commit;

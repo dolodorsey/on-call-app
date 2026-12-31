@@ -57,6 +57,7 @@ export default function OnCallEntry(){
         if(name.trim().length<2)throw new Error('Enter your full name.')
         const {data,error:signupError}=await supabase.auth.signUp({email:cleanEmail,password,options:{data:{full_name:name.trim(),app:'on_call'},emailRedirectTo:'https://oncallallday.com/auth/confirm'}})
         if(signupError)throw signupError
+        if(data.user&&data.user.identities?.length===0)throw new Error('This email already has a login. Sign in with it, or reset the password.')
         if(data.session){setSession(data.session);return}
         setNotice('Account created. Check your email to confirm your address, then sign in.')
         setMode('signin');setPassword('');return
