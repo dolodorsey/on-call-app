@@ -42,7 +42,7 @@ Deno.serve(async req=>{
   const amount=serviceAmount+taxCents;
   if(!Number.isSafeInteger(serviceAmount)||serviceAmount<50||!Number.isSafeInteger(amount)||amount<50)return json({error:'Booking total is invalid'},409,origin);
   const feeBps=Number(Deno.env.get('ON_CALL_PLATFORM_FEE_BPS')??'2000');
-  if(!Number.isInteger(feeBps)||feeBps<0||feeBps>5000)return json({error:'Platform fee configuration is invalid'},503,origin);
+  if(feeBps!==2000)return json({error:'Platform fee must be 20%'},503,origin);
   const platformFee=Math.round(serviceAmount*feeBps/10000),providerAmount=serviceAmount-platformFee;
   let stripeKey=Deno.env.get('STRIPE_SECRET_KEY')||'';
   if(!stripeKey){const {data}=await admin.rpc('sos_get_runtime_secret',{secret_name:'STRIPE_SECRET_KEY'});if(data)stripeKey=String(data)}

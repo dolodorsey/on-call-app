@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
     const amount = serviceAmount + taxCents;
     if (!Number.isSafeInteger(serviceAmount) || serviceAmount < 50 || !Number.isSafeInteger(amount) || amount < 50) throw new Error("Booking total is invalid");
     const feeBps = Number(Deno.env.get("ON_CALL_PLATFORM_FEE_BPS") ?? "2000");
-    if (!Number.isInteger(feeBps) || feeBps < 0 || feeBps > 5000) throw new Error("Platform fee configuration is invalid");
+    if (feeBps !== 2000) throw new Error("Platform fee must be 20%");
     const platformFee = Math.round(serviceAmount * feeBps / 10000);
     const providerAmount = serviceAmount - platformFee;
 
