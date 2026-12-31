@@ -1,0 +1,1183 @@
+[
+ {
+  "id": "plumber",
+  "group": "Emergency & Repairs",
+  "name": "Plumber",
+  "icon": "🚿",
+  "offers": "Leaks, clogged drains, toilets, water heaters",
+  "services": [
+   {
+    "id": "plumbing",
+    "name": "Plumbing Help",
+    "description": "Leaks, clogs, fixture replacement, and basic plumbing repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true
+   },
+   {
+    "id": "leak_repair",
+    "name": "Leak Repair",
+    "description": "Find and fix a leaking pipe, faucet or fitting.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "clogged_drain",
+    "name": "Clogged Drain",
+    "description": "Clear a slow or blocked sink, tub or main drain.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "toilet_repair",
+    "name": "Toilet Repair",
+    "description": "Fix a running, leaking or blocked toilet.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "water_heater",
+    "name": "Water Heater Service",
+    "description": "Repair, maintain or replace a water heater.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "electrician",
+  "group": "Emergency & Repairs",
+  "name": "Electrician",
+  "icon": "⚡",
+  "offers": "Outlets, lighting, breakers, electrical repairs",
+  "services": [
+   {
+    "id": "electrician",
+    "name": "Electrical Help",
+    "description": "Outlets, switches, light fixtures, and basic electrical diagnostics",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true
+   },
+   {
+    "id": "outlet_repair",
+    "name": "Outlet & Switch Repair",
+    "description": "Repair, replace or add outlets and switches.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "lighting_install",
+    "name": "Lighting Installation",
+    "description": "Install or replace indoor and outdoor lights.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "breaker_repair",
+    "name": "Breaker Repair",
+    "description": "Fix breakers that trip, buzz or will not reset.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "hvac",
+  "group": "Emergency & Repairs",
+  "name": "HVAC Technician",
+  "icon": "🌡️",
+  "offers": "Air conditioning, heating, diagnostics",
+  "services": [
+   {
+    "id": "hvac",
+    "name": "HVAC Service",
+    "description": "Heating and cooling diagnostics, filters, and minor repairs",
+    "now": true,
+    "later": true,
+    "repeat": true,
+    "license": true,
+    "insurance": true
+   },
+   {
+    "id": "ac_service",
+    "name": "Air Conditioning Service",
+    "description": "Repair or tune up your air conditioning.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "heating_service",
+    "name": "Heating Service",
+    "description": "Repair or tune up your heating.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "hvac_diagnostic",
+    "name": "HVAC Diagnostic",
+    "description": "Find out what is wrong before you repair it.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "locksmith",
+  "group": "Emergency & Repairs",
+  "name": "Locksmith",
+  "icon": "🔑",
+  "offers": "Home lockouts, lock replacement, rekeying",
+  "services": [
+   {
+    "id": "home_lockout",
+    "name": "Home Lockout",
+    "description": "Get back into your home.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "lock_replacement",
+    "name": "Lock Replacement",
+    "description": "Replace door locks and deadbolts.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "rekeying",
+    "name": "Rekeying",
+    "description": "Make old keys stop working and get new ones.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "handyman",
+  "group": "Emergency & Repairs",
+  "name": "Handyman",
+  "icon": "🔧",
+  "offers": "General repairs, mounting, furniture assembly",
+  "services": [
+   {
+    "id": "handyman",
+    "name": "Handyman",
+    "description": "General household repairs, mounting, patching, and adjustments",
+    "now": true,
+    "later": true,
+    "repeat": true,
+    "license": false,
+    "insurance": true
+   },
+   {
+    "id": "wall_mounting",
+    "name": "Wall Mounting",
+    "description": "Hang shelves, mirrors, art and curtain rods.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "furniture_assembly",
+    "name": "Furniture Assembly",
+    "description": "Assembly for furniture, shelves, desks, and home equipment",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false
+   }
+  ]
+ },
+ {
+  "id": "appliance",
+  "group": "Emergency & Repairs",
+  "name": "Appliance Repair Technician",
+  "icon": "🧰",
+  "offers": "Refrigerators, washers, dryers, ovens",
+  "services": [
+   {
+    "id": "appliance",
+    "name": "Appliance Repair",
+    "description": "Diagnosis and repair for common household appliances",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true
+   },
+   {
+    "id": "refrigerator_repair",
+    "name": "Refrigerator Repair",
+    "description": "Fix a refrigerator that is warm, leaking or loud.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "washer_repair",
+    "name": "Washer Repair",
+    "description": "Fix a washer that will not spin, fill or drain.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "dryer_repair",
+    "name": "Dryer Repair",
+    "description": "Fix a dryer that will not heat or turn.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "oven_repair",
+    "name": "Oven Repair",
+    "description": "Fix an oven, range or cooktop.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "garage_door",
+  "group": "Emergency & Repairs",
+  "name": "Garage Door Technician",
+  "icon": "🚪",
+  "offers": "Garage doors, openers, repairs",
+  "services": [
+   {
+    "id": "garage_door_repair",
+    "name": "Garage Door Repair",
+    "description": "Fix a door that is stuck, loud or off track.",
+    "category": "repairs",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "garage_opener",
+    "name": "Garage Door Opener Service",
+    "description": "Repair or install a garage door opener.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "garage_door_install",
+    "name": "Garage Door Installation",
+    "description": "Replace or install a garage door.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "house_cleaner",
+  "group": "Cleaning & Home Care",
+  "name": "House Cleaner",
+  "icon": "🧹",
+  "offers": "Standard, deep, move-in and move-out cleaning",
+  "services": [
+   {
+    "id": "standard_clean",
+    "name": "Standard Home Clean",
+    "description": "Routine cleaning for occupied homes and apartments",
+    "now": true,
+    "later": true,
+    "repeat": true,
+    "license": false,
+    "insurance": false
+   },
+   {
+    "id": "deep_clean",
+    "name": "Deep Home Clean",
+    "description": "Detailed whole-home cleaning with kitchen, bathrooms, floors, and surfaces",
+    "now": true,
+    "later": true,
+    "repeat": true,
+    "license": false,
+    "insurance": false
+   },
+   {
+    "id": "move_clean",
+    "name": "Move-In / Move-Out Clean",
+    "description": "Empty-home deep cleaning before or after a move",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false
+   }
+  ]
+ },
+ {
+  "id": "carpet_cleaner",
+  "group": "Cleaning & Home Care",
+  "name": "Carpet Cleaner",
+  "icon": "🧽",
+  "offers": "Carpet, rugs, upholstery",
+  "services": [
+   {
+    "id": "carpet_cleaning",
+    "name": "Carpet Cleaning",
+    "description": "Deep clean wall to wall carpet.",
+    "category": "home_care",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "rug_cleaning",
+    "name": "Rug Cleaning",
+    "description": "Clean area rugs.",
+    "category": "home_care",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "upholstery_cleaning",
+    "name": "Upholstery Cleaning",
+    "description": "Clean sofas, chairs and mattresses.",
+    "category": "home_care",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "window_cleaner",
+  "group": "Cleaning & Home Care",
+  "name": "Window Cleaner",
+  "icon": "🪟",
+  "offers": "Interior and exterior windows",
+  "services": [
+   {
+    "id": "window_interior",
+    "name": "Interior Window Cleaning",
+    "description": "Clean the inside of your windows.",
+    "category": "home_care",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "window_exterior",
+    "name": "Exterior Window Cleaning",
+    "description": "Clean the outside of your windows.",
+    "category": "home_care",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "pressure_washing",
+  "group": "Cleaning & Home Care",
+  "name": "Pressure Washing Specialist",
+  "icon": "💦",
+  "offers": "Driveways, siding, patios",
+  "services": [
+   {
+    "id": "pressure_wash",
+    "name": "Pressure Washing",
+    "description": "Driveways, patios, siding, walkways, and exterior surfaces",
+    "now": false,
+    "later": true,
+    "repeat": true,
+    "license": false,
+    "insurance": false
+   },
+   {
+    "id": "driveway_washing",
+    "name": "Driveway Washing",
+    "description": "Pressure wash a driveway or walkway.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "siding_washing",
+    "name": "Siding Washing",
+    "description": "Wash the outside walls of your home.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "patio_washing",
+    "name": "Patio Washing",
+    "description": "Pressure wash a patio, porch or deck.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "pest_control",
+  "group": "Cleaning & Home Care",
+  "name": "Pest Control Specialist",
+  "icon": "🐜",
+  "offers": "Insects, rodents, preventative treatment",
+  "services": [
+   {
+    "id": "insect_treatment",
+    "name": "Insect Treatment",
+    "description": "Treat ants, roaches, bed bugs and other insects.",
+    "category": "home_care",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "rodent_control",
+    "name": "Rodent Control",
+    "description": "Remove mice and rats and close their entry points.",
+    "category": "home_care",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "pest_prevention",
+    "name": "Preventative Pest Treatment",
+    "description": "Keep pests from coming back.",
+    "category": "home_care",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "junk_removal",
+  "group": "Cleaning & Home Care",
+  "name": "Junk Removal Specialist",
+  "icon": "🛻",
+  "offers": "Furniture, debris, property cleanouts",
+  "services": [
+   {
+    "id": "junk_removal",
+    "name": "Junk Removal",
+    "description": "Load and remove household, garage, and yard debris",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false
+   },
+   {
+    "id": "furniture_removal",
+    "name": "Furniture Removal",
+    "description": "Haul away old furniture.",
+    "category": "outdoor",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "debris_removal",
+    "name": "Debris Removal",
+    "description": "Haul away yard or construction debris.",
+    "category": "outdoor",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "property_cleanout",
+    "name": "Property Cleanout",
+    "description": "Empty a home, garage, storage unit or estate.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "organizer",
+  "group": "Cleaning & Home Care",
+  "name": "Professional Organizer",
+  "icon": "🗂️",
+  "offers": "Closets, garages, storage spaces",
+  "services": [
+   {
+    "id": "home_organization",
+    "name": "Home Organization",
+    "description": "Closet, pantry, garage, and room organization",
+    "now": false,
+    "later": true,
+    "repeat": true,
+    "license": false,
+    "insurance": false
+   },
+   {
+    "id": "closet_organization",
+    "name": "Closet Organization",
+    "description": "Sort and set up a closet.",
+    "category": "home_care",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "garage_organization",
+    "name": "Garage Organization",
+    "description": "Sort and set up a garage.",
+    "category": "home_care",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "storage_organization",
+    "name": "Storage Space Organization",
+    "description": "Sort a basement, attic, pantry or storage unit.",
+    "category": "home_care",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "landscaper",
+  "group": "Outdoor & Property Maintenance",
+  "name": "Landscaper",
+  "icon": "🌿",
+  "offers": "Lawn care, mowing, edging, planting",
+  "services": [
+   {
+    "id": "lawn_cut",
+    "name": "Lawn Cut & Edge",
+    "description": "Mowing, edging, blowing, and basic yard cleanup",
+    "now": true,
+    "later": true,
+    "repeat": true,
+    "license": false,
+    "insurance": false
+   },
+   {
+    "id": "landscaping",
+    "name": "Landscaping",
+    "description": "Planting, beds, mulch, trimming, and landscape refresh",
+    "now": false,
+    "later": true,
+    "repeat": true,
+    "license": false,
+    "insurance": false
+   },
+   {
+    "id": "planting",
+    "name": "Planting",
+    "description": "Plant flowers, shrubs, trees or sod.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "tree_service",
+  "group": "Outdoor & Property Maintenance",
+  "name": "Tree Service Professional",
+  "icon": "🌳",
+  "offers": "Trimming, removal, stump grinding",
+  "services": [
+   {
+    "id": "tree_trimming",
+    "name": "Tree Trimming",
+    "description": "Trim branches and shape trees.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "tree_removal",
+    "name": "Tree Removal",
+    "description": "Take down a tree safely.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "stump_grinding",
+    "name": "Stump Grinding",
+    "description": "Grind a stump below ground level.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "gutter",
+  "group": "Outdoor & Property Maintenance",
+  "name": "Gutter Specialist",
+  "icon": "🏠",
+  "offers": "Gutter cleaning, repair, maintenance",
+  "services": [
+   {
+    "id": "gutter_clean",
+    "name": "Gutter Cleaning",
+    "description": "Clear debris and downspouts from accessible gutters",
+    "now": false,
+    "later": true,
+    "repeat": true,
+    "license": false,
+    "insurance": false
+   },
+   {
+    "id": "gutter_repair",
+    "name": "Gutter Repair",
+    "description": "Fix leaking, loose or sagging gutters.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "gutter_maintenance",
+    "name": "Gutter Maintenance",
+    "description": "Regular checks so water keeps moving.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "pool",
+  "group": "Outdoor & Property Maintenance",
+  "name": "Pool Technician",
+  "icon": "🏊",
+  "offers": "Pool cleaning and equipment maintenance",
+  "services": [
+   {
+    "id": "pool_cleaning",
+    "name": "Pool Cleaning",
+    "description": "Skim, vacuum and balance the water.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false,
+    "new": true
+   },
+   {
+    "id": "pool_equipment",
+    "name": "Pool Equipment Maintenance",
+    "description": "Service pumps, filters and heaters.",
+    "category": "outdoor",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "painter",
+  "group": "Installation & Improvement",
+  "name": "Painter",
+  "icon": "🎨",
+  "offers": "Interior and exterior painting",
+  "services": [
+   {
+    "id": "interior_painting",
+    "name": "Interior Painting",
+    "description": "Paint walls, ceilings, trim or doors.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "exterior_painting",
+    "name": "Exterior Painting",
+    "description": "Paint the outside of your home.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "carpenter",
+  "group": "Installation & Improvement",
+  "name": "Carpenter",
+  "icon": "🪚",
+  "offers": "Woodwork, cabinetry, shelving",
+  "services": [
+   {
+    "id": "woodwork",
+    "name": "Woodwork",
+    "description": "Trim, molding, doors and custom wood pieces.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "cabinetry",
+    "name": "Cabinetry",
+    "description": "Build, install or repair cabinets.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "shelving",
+    "name": "Shelving",
+    "description": "Build and install shelves.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "flooring",
+  "group": "Installation & Improvement",
+  "name": "Flooring Specialist",
+  "icon": "🪵",
+  "offers": "Hardwood, laminate, tile, carpet",
+  "services": [
+   {
+    "id": "hardwood_flooring",
+    "name": "Hardwood Flooring",
+    "description": "Install, repair or refinish hardwood.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "laminate_flooring",
+    "name": "Laminate Flooring",
+    "description": "Install or repair laminate or vinyl plank.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "tile_flooring",
+    "name": "Tile Flooring",
+    "description": "Install or repair tile.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "carpet_flooring",
+    "name": "Carpet Installation",
+    "description": "Install or replace carpet.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "roofing",
+  "group": "Installation & Improvement",
+  "name": "Roofing Specialist",
+  "icon": "🏚️",
+  "offers": "Roof inspections, repairs, maintenance",
+  "services": [
+   {
+    "id": "roof_inspection",
+    "name": "Roof Inspection",
+    "description": "Check the roof and report what it needs.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "roof_repair",
+    "name": "Roof Repair",
+    "description": "Fix leaks and damaged shingles.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "roof_maintenance",
+    "name": "Roof Maintenance",
+    "description": "Keep a healthy roof from failing early.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": true,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "drywall",
+  "group": "Installation & Improvement",
+  "name": "Drywall Specialist",
+  "icon": "🧱",
+  "offers": "Patching, drywall installation, repairs",
+  "services": [
+   {
+    "id": "drywall_patching",
+    "name": "Drywall Patching",
+    "description": "Patch holes and dents.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "drywall_install",
+    "name": "Drywall Installation",
+    "description": "Hang and finish new drywall.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "drywall_repair",
+    "name": "Drywall Repair",
+    "description": "Fix cracks, water damage and failed seams.",
+    "category": "repairs",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   }
+  ]
+ },
+ {
+  "id": "home_tech",
+  "group": "Installation & Improvement",
+  "name": "Home Technology Installer",
+  "icon": "📶",
+  "offers": "Wi-Fi, smart home devices, cameras, TV mounting",
+  "services": [
+   {
+    "id": "wifi_setup",
+    "name": "Wi-Fi Setup & Troubleshooting",
+    "description": "Router setup, coverage testing, mesh systems, and connectivity help",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false
+   },
+   {
+    "id": "smart_home",
+    "name": "Smart Home Installation",
+    "description": "Cameras, doorbells, lights, locks, speakers, and automation setup",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true
+   },
+   {
+    "id": "camera_install",
+    "name": "Security Camera Installation",
+    "description": "Install cameras and video doorbells.",
+    "category": "tech",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "tv_mount",
+    "name": "TV Mounting",
+    "description": "Secure TV mounting, wire management, and device connection",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true
+   }
+  ]
+ },
+ {
+  "id": "mover",
+  "group": "Installation & Improvement",
+  "name": "Moving Professional",
+  "icon": "🚚",
+  "offers": "Loading, unloading, furniture moving, packing",
+  "services": [
+   {
+    "id": "moving_labor",
+    "name": "Moving Labor",
+    "description": "Load, unload, rearrange, and move items within a property",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true
+   },
+   {
+    "id": "furniture_moving",
+    "name": "Furniture Moving",
+    "description": "Move heavy pieces inside or between homes.",
+    "category": "moving",
+    "now": true,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": true,
+    "new": true
+   },
+   {
+    "id": "packing",
+    "name": "Packing & Unpacking",
+    "description": "Packing, labeling, unpacking, and move organization",
+    "now": false,
+    "later": true,
+    "repeat": false,
+    "license": false,
+    "insurance": false
+   }
+  ]
+ }
+]

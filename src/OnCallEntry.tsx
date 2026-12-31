@@ -1,19 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
-import OnCallMarketplace, { CATEGORY_ICON } from './OnCallMarketplace'
+import OnCallMarketplace from './OnCallMarketplace'
+import { GROUPS, PROVIDER_TYPES, TYPE_ICON, inGroup, loadStartingCatalog, startingCatalog } from './starting-services'
 
 type Category={id:string;name:string;description?:string;icon_key?:string}
 type Service={id:string;category_id:string;name:string;description?:string;base_price:number;pricing_unit:string;duration_minutes?:number;on_demand_available:boolean}
 
+// An address for something that is not offered opens the full list instead of an empty page.
+const routeType=()=>{const id=decodeURIComponent(location.pathname.match(/^\/services\/([^/]+)/)?.[1]||'');return PROVIDER_TYPES.some(type=>type.id===id)?id:''}
 const money=(value:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number(value||0))
 
 export default function OnCallEntry(){
   const [session,setSession]=useState<any>(null)
-  const [categories,setCategories]=useState<Category[]>([])
+  const [categories]=useState<Category[]>(()=>startingCatalog([]).categories as Category[])
   const [services,setServices]=useState<Service[]>([])
   const [query,setQuery]=useState('')
   const [category,setCategory]=useState('all')
-  const [routeCategory,setRouteCategory]=useState(()=>decodeURIComponent(location.pathname.match(/^\/services\/([^/]+)/)?.[1]||''))
+  const [routeCategory,setRouteCategory]=useState(routeType)
   const [showPassword,setShowPassword]=useState(false)
   const [selectedService,setSelectedService]=useState('')
   const [mode,setMode]=useState<'signin'|'signup'>('signin')
@@ -27,15 +30,12 @@ export default function OnCallEntry(){
   useEffect(()=>{
     let active=true
     supabase.auth.getSession().then(({data})=>{if(active)setSession(data.session)})
-    Promise.all([
-      supabase.from('oc_service_categories').select('id,name,description,icon_key').eq('is_active',true).order('sort_order'),
-      supabase.from('oc_service_catalog').select('id,category_id,name,description,base_price,pricing_unit,duration_minutes,on_demand_available').eq('is_active',true).order('sort_order'),
-    ]).then(([cats,items])=>{if(!active)return;if(!cats.error)setCategories((cats.data||[]) as Category[]);if(!items.error)setServices((items.data||[]) as Service[])})
+    loadStartingCatalog().then(catalog=>{if(active)setServices(catalog.services as Service[])}).catch(()=>{if(active)setServices(startingCatalog([]).services as Service[])})
     const {data}=supabase.auth.onAuthStateChange((_event,next)=>{if(active)setSession(next)})
     return()=>{active=false;data.subscription.unsubscribe()}
   },[])
 
-  useEffect(()=>{const sync=()=>{const next=decodeURIComponent(location.pathname.match(/^\/services\/([^/]+)/)?.[1]||'');setRouteCategory(next);setCategory(next||'all');setQuery('');window.scrollTo({top:0})};window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync)},[])
+  useEffect(()=>{const sync=()=>{const next=routeType();setRouteCategory(next);setCategory(next||'all');setQuery('');window.scrollTo({top:0})};window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync)},[])
 
   const filtered=useMemo(()=>{
     const needle=query.trim().toLowerCase()
@@ -74,7 +74,7 @@ export default function OnCallEntry(){
   return <div className={`oc-entry ocn-entry ${routeCategory?'oc-category-page':'oc-home-page'}`}>
     <section className="ocn-gate">
       <div className="ocn-gate-art"><video src="/motion/on-call.mp4" poster="/motion/on-call.jpg" autoPlay muted loop playsInline aria-label="ON CALL"/></div>
-      <div className="ocn-gate-copy"><h1>One button.<br/><em>72 services.</em></h1><p>Pick what you need, see the price, and follow your provider live.</p></div>
+      <div className="ocn-gate-copy"><h1>Your home service professionals, <em>on demand.</em></h1><p>Pick who you need, approve the price, and follow your provider live.</p></div>
       <form id="sign-in" className="ocp-auth-card ocn-signin" onSubmit={submit}>
         {selectedService&&<p className="ocn-closed" role="status">Sign in to see <b>{selectedService}</b>.</p>}
         <div className="ocn-seg"><button type="button" aria-pressed={mode==='signin'} onClick={()=>{setMode('signin');setError('');setNotice('')}}>Sign in</button><button type="button" aria-pressed={mode==='signup'} onClick={()=>{setMode('signup');setError('');setNotice('')}}>Create account</button></div>
@@ -87,8 +87,8 @@ export default function OnCallEntry(){
       </form>
     </section>
     <main className="ocn-page ocn-public">
-      {!routeCategory&&<section id="services"><h2 className="ocn-h2">What do you need?</h2><div className="oce-category-grid ocn-cats">{categories.map(item=><button type="button" key={item.id} data-category={item.id} onClick={()=>openCategory(item.id)}><i aria-hidden="true">{CATEGORY_ICON[item.id]||'🛎️'}</i>{item.name}</button>)}</div></section>}
-      {routeCategory&&<section id="services"><button type="button" className="ocn-link ocn-up" onClick={goBack}>‹ All categories</button><h2 className="ocn-h1">{activeCategory?.name||'Services'}</h2><input className="ocn-search" type="search" aria-label="Search this category" value={query} onChange={e=>setQuery(e.target.value)} placeholder={`Search ${activeCategory?.name||'services'}`}/>{filtered.length?<div className="ocn-grid">{filtered.map(service=><button type="button" key={service.id} className="ocn-service" data-service={service.id} onClick={()=>openAuth(service.name)}><i aria-hidden="true">{CATEGORY_ICON[service.category_id]||'🛎️'}</i><strong>{service.name}</strong><span>{money(service.base_price)}<small>{service.pricing_unit==='hourly'?' / hour':service.pricing_unit==='daily'?' / day':service.pricing_unit==='starting'?' and up':''}</small></span></button>)}</div>:<p className="ocn-empty">Nothing matches that. Try a shorter word.</p>}</section>}
+      {!routeCategory&&<section id="services" className="ocn-groups">{GROUPS.map(group=><div key={group} data-group={group}><h2 className="ocn-h2">{group}</h2><div className="oce-category-grid ocn-cats ocn-pros">{categories.filter(inGroup(group)).map(item=><button type="button" key={item.id} data-category={item.id} onClick={()=>openCategory(item.id)}><i aria-hidden="true">{TYPE_ICON[item.id]}</i><span>{item.name}<small>{item.description}</small></span></button>)}</div></div>)}</section>}
+      {routeCategory&&<section id="services"><button type="button" className="ocn-link ocn-up" onClick={goBack}>‹ All professionals</button><h2 className="ocn-h1">{activeCategory?.name||'Services'}</h2><p className="ocn-fine">{activeCategory?.description}</p><input className="ocn-search" type="search" aria-label="Search these services" value={query} onChange={e=>setQuery(e.target.value)} placeholder={`Search ${activeCategory?.name||'services'}`}/>{filtered.length?<div className="ocn-grid">{filtered.map(service=><button type="button" key={service.id} className="ocn-service" data-service={service.id} onClick={()=>openAuth(service.name)}><i aria-hidden="true">{TYPE_ICON[service.category_id]}</i><strong>{service.name}</strong>{service.base_price>0?<span>{money(service.base_price)}<small>{service.pricing_unit==='hourly'?' / hour':service.pricing_unit==='daily'?' / day':service.pricing_unit==='starting'?' and up':''}</small></span>:<span className="ocn-ask">Provider confirms price</span>}</button>)}</div>:<p className="ocn-empty">Nothing matches that. Try a shorter word.</p>}</section>}
       <section className="ocn-earn"><div><h2>Have a skill? Get paid for it.</h2><p>Apply, get verified, and choose the work you want.</p></div><a className="ocn-secondary" href="/apply">Apply as a provider</a></section>
       <footer className="ocn-legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a></footer>
     </main>

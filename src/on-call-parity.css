@@ -125,3 +125,11 @@
 .ocn-pipeline{padding:22px!important;min-height:0!important}.ocn-pipeline h2{font:800 24px 'Sora',sans-serif;letter-spacing:-.03em;margin:0 0 8px}.ocn-pipeline p{font-size:15px!important;max-width:60ch}
 .oco-app main span,.oco-app main small,.oco-app .oco-toolbar button,.oco-app .oco-toolbar span,.oco-app header small{font-size:12px!important}.oco-app main p,.oco-app main textarea,.oco-app main button,.oco-app header button{font-size:14px!important}.oco-app main b,.oco-app main strong{font-size:15px!important}.oco-app .oco-stats strong{font-size:26px!important}.oco-app main button{min-height:44px}
 .oco-app .ocn-ops header{padding:0;border:0;background:none;position:static;height:auto;min-height:0}
+/* provider types */
+.ocn-groups{display:grid;gap:26px}
+.ocn-pros.ocn-pros{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important}
+.ocn-pros button{min-height:68px;padding:10px 14px;font-size:15px}.ocn-pros i{font-size:22px}.ocn-pros span{display:block;min-width:0}.ocn-pros small{display:block;margin-top:3px;font-size:13px;font-weight:500;line-height:1.3;color:var(--mute)}
+.ocn-service .ocn-ask{font-size:13px;font-weight:700;color:var(--mute)}
+.ocn-type+.ocn-type{margin-top:24px}.ocn-type-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}.ocn-type-head h3{margin:0;font-size:17px;color:var(--ink)}.ocn-type-head span{font-size:13px;color:var(--mute)}.ocn-type-head button{margin-left:auto;min-height:44px;width:auto;padding:0 16px;flex:none}
+.ocn-switches>div{flex-wrap:wrap}.ocn-switches>div>span{flex:1;min-width:0}.ocn-price-edit{display:inline-flex;align-items:center;min-height:36px;padding:0;border:0;background:none;color:var(--sky);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ocn-price-form{flex-basis:100%;display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}.ocn-price-form label{display:grid;gap:5px;font-size:13px;color:var(--mute)}.ocn-price-form input,.ocn-price-form select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--deep,#07101d);color:var(--ink);font-size:16px;width:100%}

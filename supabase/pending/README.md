@@ -11,3 +11,7 @@ Applying them needs the founder's approval. The launch registry ships empty: eve
 ## Tests
 
 `tests/transactions.py` runs the two-provider transaction checks against a local Postgres that has the `oc_*` schema, the up file and `tests/fixtures.sql` loaded (database `oct2`). It uses made-up `@qa.test` people only. Never point it at a live project.
+
+## Starting list
+
+The founder chose the starting services on 30 December 2026. `src/starting-services.json` (25 provider types) and the up file hold the same list, and a test fails if they differ. The launch registry points at that list, so nothing else can be opened. New services have no price until an admin sets one. Chosen does not mean open: every service still starts closed.

@@ -27,9 +27,20 @@ test('starting-price jobs have a final price step before payment',()=>{
 test('arrival time appears only from the server live view',()=>{
  assert.match(app,/live\?\.eta_minutes != null/);assert.match(up,/interval '5 minutes'/)
 })
-test('every catalog service has its own questions',async()=>{
- const q=read('src/service-questions.ts');const ids=[...q.slice(q.indexOf('BY_SERVICE')).matchAll(/([a-z_]+):\[/g)].map(m=>m[1])
- assert.equal(new Set(ids).size,72)
+const list=JSON.parse(read('src/starting-services.json')),services=list.flatMap(type=>type.services)
+test('the starting list is the founder\'s 25 provider types, and the database file carries the same one',()=>{
+ assert.equal(list.length,25);assert.equal(new Set(services.map(s=>s.id)).size,services.length)
+ assert.deepEqual([...new Set(list.map(t=>t.group))],['Emergency & Repairs','Cleaning & Home Care','Outdoor & Property Maintenance','Installation & Improvement'])
+ for(const type of list){assert.ok(up.includes(`('${type.id}','${type.group}','${type.name}'`),type.id);type.services.forEach((s,i)=>assert.ok(up.includes(`('${type.id}','${s.id}',${i+1})`),s.id))}
+ assert.match(up,/service_id text primary key references public\.oc_provider_type_services\(service_id\)/)
+})
+test('every starting service has its own questions',()=>{
+ const q=read('src/service-questions.ts');const ids=new Set([...q.slice(q.indexOf('BY_SERVICE')).matchAll(/([a-z_]+):(?:\[|FLOOR)/g)].map(m=>m[1]))
+ assert.deepEqual(services.filter(s=>!ids.has(s.id)).map(s=>s.id),[])
+})
+test('a service with no price never shows zero dollars',()=>{
+ assert.match(app,/Provider confirms price/);assert.match(read('src/OnCallEntry.tsx'),/base_price>0\?/);assert.match(provider,/You price it/);assert.match(offer,/You price it/)
+ for(const s of services.filter(s=>s.new))assert.ok(up.includes(`'${s.id}'`)&&!('price' in s),s.id)
 })
 test('fixed menus are pinned to the screen, and dead media is gone from mounted code',()=>{
  assert.doesNotMatch(read('index.html'),/#root\{[^}]*transform:/);assert.doesNotMatch(main,/OnCallVisualUpgradeHost|OnCallEnhancementHost/)

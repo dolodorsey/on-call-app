@@ -6,7 +6,7 @@ const entry = readFileSync(new URL('../src/OnCallEntry.tsx', import.meta.url), '
 const shell = readFileSync(new URL('../src/on-call-public-app-shell.css', import.meta.url), 'utf8')
 
 test('signed-out home is category-first and no longer renders the full service catalog', () => {
-  assert.match(entry, /What do you need\?/)
+  assert.match(entry, /GROUPS\.map\(group/)
   assert.match(entry, /oce-category-grid/)
   assert.doesNotMatch(entry, /Browse everything/)
   assert.match(entry, /!routeCategory&&/)

@@ -187,12 +187,12 @@ function Readiness({ snapshot, startPayout }: { snapshot: Snapshot; startPayout:
 }
 
 function OpportunityCard({ item, busy, accept }: { item: Opportunity; busy: boolean; accept: () => void }) {
-  return <article className="ocp-offer"><div className="ocp-offer-top"><div><span>{(item.request_type || 'on_demand').replaceAll('_', ' ').toUpperCase()}</span><h3>{item.service_name}</h3><p>{item.category_name || 'ON CALL service'} · {[item.market_city, item.market_state].filter(Boolean).join(', ') || 'Your service area'}</p></div><div className="ocp-offer-price"><strong>{money(item.estimated_provider_payout)}</strong><small>EST. EARNINGS</small></div></div><div className="ocp-offer-meta"><span>{item.scheduled_at ? `Scheduled ${when(item.scheduled_at)}` : 'Requested now'}</span><span>Customer total {money(item.customer_total)}</span></div><button disabled={busy} onClick={accept}>{busy ? 'Accepting…' : 'Accept opportunity'}</button></article>
+  return <article className="ocp-offer"><div className="ocp-offer-top"><div><span>{(item.request_type || 'on_demand').replaceAll('_', ' ').toUpperCase()}</span><h3>{item.service_name}</h3><p>{item.category_name || 'ON CALL service'} · {[item.market_city, item.market_state].filter(Boolean).join(', ') || 'Your service area'}</p></div><div className="ocp-offer-price">{Number(item.customer_total) > 0 ? <><strong>{money(item.estimated_provider_payout)}</strong><small>EST. EARNINGS</small></> : <><strong>You price it</strong><small>AFTER YOU ACCEPT</small></>}</div></div><div className="ocp-offer-meta"><span>{item.scheduled_at ? `Scheduled ${when(item.scheduled_at)}` : 'Requested now'}</span><span>{Number(item.customer_total) > 0 ? `Customer total ${money(item.customer_total)}` : 'The customer approves your price before paying'}</span></div><button disabled={busy} onClick={accept}>{busy ? 'Accepting…' : 'Accept opportunity'}</button></article>
 }
 
 function JobCommand({ detail, busy, error, confirmPrice, advance, close }: { detail: JobDetail; busy: boolean; error: string; confirmPrice: (cents: number) => void; advance: (proof?: string) => void; close: () => void }) {
   const [proof, setProof] = useState('')
-  const [price, setPrice] = useState(String(Number(detail.total_price_cents || 0) / 100))
+  const [price, setPrice] = useState(Number(detail.total_price_cents) > 0 ? String(Number(detail.total_price_cents) / 100) : '')
   const needsPrice = detail.status === 'assigned' && detail.pricing_status === 'estimate'
   const step = nextStep[detail.status]
   const authorized = detail.payment?.status === 'authorized' || ['captured', 'transfer_pending', 'transferred'].includes(detail.payment?.status || '')

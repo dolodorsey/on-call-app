@@ -76,16 +76,6 @@ export type LiveView = {
   eta_minutes?: number | null
 }
 
-export async function loadMarketplaceCatalog() {
-  const [categoriesResult, servicesResult] = await Promise.all([
-    supabase.from('oc_service_categories').select('*').eq('is_active', true).order('sort_order'),
-    supabase.from('oc_service_catalog').select('*').eq('is_active', true).order('category_id').order('sort_order'),
-  ])
-  if (categoriesResult.error) throw categoriesResult.error
-  if (servicesResult.error) throw servicesResult.error
-  return { categories: (categoriesResult.data || []) as MarketplaceCategory[], services: (servicesResult.data || []) as MarketplaceService[] }
-}
-
 // The founder's launch list lives in the database. If it cannot be read, nothing is open.
 export async function loadOpenServices(): Promise<Set<string>> {
   const { data, error } = await supabase.rpc('oc_open_services')
@@ -144,7 +134,7 @@ export async function loadMarketplaceBookings(customerId: string) {
   return (data || []).map(toBooking)
 }
 
-export type PriceQuote = { unit: string; units: number; base_price: number; busy_rate: number; subtotal: number; tax: number; total: number; estimate: boolean }
+export type PriceQuote = { unit: string; units: number; base_price: number; busy_rate: number; subtotal: number; tax: number; total: number; estimate: boolean; needs_price?: boolean }
 // Same math the server books with. Null when quotes are not available, which also means booking is closed.
 export async function loadPriceQuote(serviceId: string, lat: number, lng: number): Promise<PriceQuote | null> {
   const { data, error } = await supabase.rpc('oc_quote_service', { p_service_id: serviceId, p_lat: lat, p_lng: lng })

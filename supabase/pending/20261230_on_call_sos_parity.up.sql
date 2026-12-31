@@ -1,9 +1,138 @@
 -- ON CALL: S.O.S. parity (additive, oc_* only). See README.md. Rollback: *.down.sql
 begin;
 
+-- 0. The founder's starting list (30 December 2026): 25 provider types and their services. Same list as src/starting-services.json.
+--    Services that already existed keep their price. New ones have no price yet (base_price 0): the provider confirms it, the customer
+--    approves it before paying, and an owner or admin can set a price in the dashboard. Everything else stays in the catalog, not offered.
+create table if not exists public.oc_provider_types(id text primary key,group_name text not null,name text not null unique,icon text,offers text not null,sort_order integer not null);
+create table if not exists public.oc_provider_type_services(type_id text not null references public.oc_provider_types(id),service_id text primary key references public.oc_service_catalog(id),sort_order integer not null);
+alter table public.oc_provider_types enable row level security; alter table public.oc_provider_type_services enable row level security;
+revoke all on public.oc_provider_types,public.oc_provider_type_services from anon,authenticated; grant all on public.oc_provider_types,public.oc_provider_type_services to service_role;
+insert into public.oc_provider_types(id,group_name,name,icon,offers,sort_order) values
+('plumber','Emergency & Repairs','Plumber','🚿','Leaks, clogged drains, toilets, water heaters',10),
+('electrician','Emergency & Repairs','Electrician','⚡','Outlets, lighting, breakers, electrical repairs',20),
+('hvac','Emergency & Repairs','HVAC Technician','🌡️','Air conditioning, heating, diagnostics',30),
+('locksmith','Emergency & Repairs','Locksmith','🔑','Home lockouts, lock replacement, rekeying',40),
+('handyman','Emergency & Repairs','Handyman','🔧','General repairs, mounting, furniture assembly',50),
+('appliance','Emergency & Repairs','Appliance Repair Technician','🧰','Refrigerators, washers, dryers, ovens',60),
+('garage_door','Emergency & Repairs','Garage Door Technician','🚪','Garage doors, openers, repairs',70),
+('house_cleaner','Cleaning & Home Care','House Cleaner','🧹','Standard, deep, move-in and move-out cleaning',80),
+('carpet_cleaner','Cleaning & Home Care','Carpet Cleaner','🧽','Carpet, rugs, upholstery',90),
+('window_cleaner','Cleaning & Home Care','Window Cleaner','🪟','Interior and exterior windows',100),
+('pressure_washing','Cleaning & Home Care','Pressure Washing Specialist','💦','Driveways, siding, patios',110),
+('pest_control','Cleaning & Home Care','Pest Control Specialist','🐜','Insects, rodents, preventative treatment',120),
+('junk_removal','Cleaning & Home Care','Junk Removal Specialist','🛻','Furniture, debris, property cleanouts',130),
+('organizer','Cleaning & Home Care','Professional Organizer','🗂️','Closets, garages, storage spaces',140),
+('landscaper','Outdoor & Property Maintenance','Landscaper','🌿','Lawn care, mowing, edging, planting',150),
+('tree_service','Outdoor & Property Maintenance','Tree Service Professional','🌳','Trimming, removal, stump grinding',160),
+('gutter','Outdoor & Property Maintenance','Gutter Specialist','🏠','Gutter cleaning, repair, maintenance',170),
+('pool','Outdoor & Property Maintenance','Pool Technician','🏊','Pool cleaning and equipment maintenance',180),
+('painter','Installation & Improvement','Painter','🎨','Interior and exterior painting',190),
+('carpenter','Installation & Improvement','Carpenter','🪚','Woodwork, cabinetry, shelving',200),
+('flooring','Installation & Improvement','Flooring Specialist','🪵','Hardwood, laminate, tile, carpet',210),
+('roofing','Installation & Improvement','Roofing Specialist','🏚️','Roof inspections, repairs, maintenance',220),
+('drywall','Installation & Improvement','Drywall Specialist','🧱','Patching, drywall installation, repairs',230),
+('home_tech','Installation & Improvement','Home Technology Installer','📶','Wi-Fi, smart home devices, cameras, TV mounting',240),
+('mover','Installation & Improvement','Moving Professional','🚚','Loading, unloading, furniture moving, packing',250)
+on conflict(id) do update set group_name=excluded.group_name,name=excluded.name,icon=excluded.icon,offers=excluded.offers,sort_order=excluded.sort_order;
+insert into public.oc_service_catalog(id,category_id,name,description,base_price,pricing_unit,on_demand_available,scheduled_available,recurring_available,requires_license,requires_insurance,sort_order) values
+('leak_repair','repairs','Leak Repair','Find and fix a leaking pipe, faucet or fitting.',0,'starting',true,true,false,true,true,501),
+('clogged_drain','repairs','Clogged Drain','Clear a slow or blocked sink, tub or main drain.',0,'starting',true,true,false,true,true,502),
+('toilet_repair','repairs','Toilet Repair','Fix a running, leaking or blocked toilet.',0,'starting',true,true,false,true,true,503),
+('water_heater','repairs','Water Heater Service','Repair, maintain or replace a water heater.',0,'starting',true,true,false,true,true,504),
+('outlet_repair','repairs','Outlet & Switch Repair','Repair, replace or add outlets and switches.',0,'starting',true,true,false,true,true,505),
+('lighting_install','repairs','Lighting Installation','Install or replace indoor and outdoor lights.',0,'starting',false,true,false,true,true,506),
+('breaker_repair','repairs','Breaker Repair','Fix breakers that trip, buzz or will not reset.',0,'starting',true,true,false,true,true,507),
+('ac_service','repairs','Air Conditioning Service','Repair or tune up your air conditioning.',0,'starting',true,true,false,true,true,508),
+('heating_service','repairs','Heating Service','Repair or tune up your heating.',0,'starting',true,true,false,true,true,509),
+('hvac_diagnostic','repairs','HVAC Diagnostic','Find out what is wrong before you repair it.',0,'starting',true,true,false,true,true,510),
+('home_lockout','repairs','Home Lockout','Get back into your home.',0,'starting',true,true,false,true,true,511),
+('lock_replacement','repairs','Lock Replacement','Replace door locks and deadbolts.',0,'starting',true,true,false,true,true,512),
+('rekeying','repairs','Rekeying','Make old keys stop working and get new ones.',0,'starting',true,true,false,true,true,513),
+('wall_mounting','repairs','Wall Mounting','Hang shelves, mirrors, art and curtain rods.',0,'starting',true,true,false,false,true,514),
+('refrigerator_repair','repairs','Refrigerator Repair','Fix a refrigerator that is warm, leaking or loud.',0,'starting',true,true,false,false,true,515),
+('washer_repair','repairs','Washer Repair','Fix a washer that will not spin, fill or drain.',0,'starting',true,true,false,false,true,516),
+('dryer_repair','repairs','Dryer Repair','Fix a dryer that will not heat or turn.',0,'starting',true,true,false,false,true,517),
+('oven_repair','repairs','Oven Repair','Fix an oven, range or cooktop.',0,'starting',true,true,false,false,true,518),
+('garage_door_repair','repairs','Garage Door Repair','Fix a door that is stuck, loud or off track.',0,'starting',true,true,false,false,true,519),
+('garage_opener','repairs','Garage Door Opener Service','Repair or install a garage door opener.',0,'starting',false,true,false,false,true,520),
+('garage_door_install','repairs','Garage Door Installation','Replace or install a garage door.',0,'starting',false,true,false,false,true,521),
+('carpet_cleaning','home_care','Carpet Cleaning','Deep clean wall to wall carpet.',0,'starting',false,true,false,false,false,522),
+('rug_cleaning','home_care','Rug Cleaning','Clean area rugs.',0,'starting',false,true,false,false,false,523),
+('upholstery_cleaning','home_care','Upholstery Cleaning','Clean sofas, chairs and mattresses.',0,'starting',false,true,false,false,false,524),
+('window_interior','home_care','Interior Window Cleaning','Clean the inside of your windows.',0,'starting',false,true,false,false,false,525),
+('window_exterior','home_care','Exterior Window Cleaning','Clean the outside of your windows.',0,'starting',false,true,false,false,true,526),
+('driveway_washing','outdoor','Driveway Washing','Pressure wash a driveway or walkway.',0,'starting',false,true,false,false,false,527),
+('siding_washing','outdoor','Siding Washing','Wash the outside walls of your home.',0,'starting',false,true,false,false,false,528),
+('patio_washing','outdoor','Patio Washing','Pressure wash a patio, porch or deck.',0,'starting',false,true,false,false,false,529),
+('insect_treatment','home_care','Insect Treatment','Treat ants, roaches, bed bugs and other insects.',0,'starting',true,true,false,true,true,530),
+('rodent_control','home_care','Rodent Control','Remove mice and rats and close their entry points.',0,'starting',true,true,false,true,true,531),
+('pest_prevention','home_care','Preventative Pest Treatment','Keep pests from coming back.',0,'starting',false,true,false,true,true,532),
+('furniture_removal','outdoor','Furniture Removal','Haul away old furniture.',0,'starting',true,true,false,false,false,533),
+('debris_removal','outdoor','Debris Removal','Haul away yard or construction debris.',0,'starting',true,true,false,false,false,534),
+('property_cleanout','outdoor','Property Cleanout','Empty a home, garage, storage unit or estate.',0,'starting',false,true,false,false,false,535),
+('closet_organization','home_care','Closet Organization','Sort and set up a closet.',0,'starting',false,true,false,false,false,536),
+('garage_organization','home_care','Garage Organization','Sort and set up a garage.',0,'starting',false,true,false,false,false,537),
+('storage_organization','home_care','Storage Space Organization','Sort a basement, attic, pantry or storage unit.',0,'starting',false,true,false,false,false,538),
+('planting','outdoor','Planting','Plant flowers, shrubs, trees or sod.',0,'starting',false,true,false,false,false,539),
+('tree_trimming','outdoor','Tree Trimming','Trim branches and shape trees.',0,'starting',false,true,false,false,true,540),
+('tree_removal','outdoor','Tree Removal','Take down a tree safely.',0,'starting',false,true,false,false,true,541),
+('stump_grinding','outdoor','Stump Grinding','Grind a stump below ground level.',0,'starting',false,true,false,false,true,542),
+('gutter_repair','outdoor','Gutter Repair','Fix leaking, loose or sagging gutters.',0,'starting',false,true,false,false,true,543),
+('gutter_maintenance','outdoor','Gutter Maintenance','Regular checks so water keeps moving.',0,'starting',false,true,false,false,true,544),
+('pool_cleaning','outdoor','Pool Cleaning','Skim, vacuum and balance the water.',0,'starting',false,true,false,false,false,545),
+('pool_equipment','outdoor','Pool Equipment Maintenance','Service pumps, filters and heaters.',0,'starting',false,true,false,false,true,546),
+('interior_painting','repairs','Interior Painting','Paint walls, ceilings, trim or doors.',0,'starting',false,true,false,false,true,547),
+('exterior_painting','repairs','Exterior Painting','Paint the outside of your home.',0,'starting',false,true,false,false,true,548),
+('woodwork','repairs','Woodwork','Trim, molding, doors and custom wood pieces.',0,'starting',false,true,false,false,true,549),
+('cabinetry','repairs','Cabinetry','Build, install or repair cabinets.',0,'starting',false,true,false,false,true,550),
+('shelving','repairs','Shelving','Build and install shelves.',0,'starting',false,true,false,false,true,551),
+('hardwood_flooring','repairs','Hardwood Flooring','Install, repair or refinish hardwood.',0,'starting',false,true,false,false,true,552),
+('laminate_flooring','repairs','Laminate Flooring','Install or repair laminate or vinyl plank.',0,'starting',false,true,false,false,true,553),
+('tile_flooring','repairs','Tile Flooring','Install or repair tile.',0,'starting',false,true,false,false,true,554),
+('carpet_flooring','repairs','Carpet Installation','Install or replace carpet.',0,'starting',false,true,false,false,true,555),
+('roof_inspection','repairs','Roof Inspection','Check the roof and report what it needs.',0,'starting',false,true,false,true,true,556),
+('roof_repair','repairs','Roof Repair','Fix leaks and damaged shingles.',0,'starting',false,true,false,true,true,557),
+('roof_maintenance','repairs','Roof Maintenance','Keep a healthy roof from failing early.',0,'starting',false,true,false,true,true,558),
+('drywall_patching','repairs','Drywall Patching','Patch holes and dents.',0,'starting',false,true,false,false,true,559),
+('drywall_install','repairs','Drywall Installation','Hang and finish new drywall.',0,'starting',false,true,false,false,true,560),
+('drywall_repair','repairs','Drywall Repair','Fix cracks, water damage and failed seams.',0,'starting',false,true,false,false,true,561),
+('camera_install','tech','Security Camera Installation','Install cameras and video doorbells.',0,'starting',false,true,false,false,true,562),
+('furniture_moving','moving','Furniture Moving','Move heavy pieces inside or between homes.',0,'starting',true,true,false,false,true,563)
+on conflict(id) do nothing;
+insert into public.oc_provider_type_services(type_id,service_id,sort_order) values
+('plumber','plumbing',1),('plumber','leak_repair',2),('plumber','clogged_drain',3),('plumber','toilet_repair',4),('plumber','water_heater',5),
+('electrician','electrician',1),('electrician','outlet_repair',2),('electrician','lighting_install',3),('electrician','breaker_repair',4),
+('hvac','hvac',1),('hvac','ac_service',2),('hvac','heating_service',3),('hvac','hvac_diagnostic',4),
+('locksmith','home_lockout',1),('locksmith','lock_replacement',2),('locksmith','rekeying',3),
+('handyman','handyman',1),('handyman','wall_mounting',2),('handyman','furniture_assembly',3),
+('appliance','appliance',1),('appliance','refrigerator_repair',2),('appliance','washer_repair',3),('appliance','dryer_repair',4),('appliance','oven_repair',5),
+('garage_door','garage_door_repair',1),('garage_door','garage_opener',2),('garage_door','garage_door_install',3),
+('house_cleaner','standard_clean',1),('house_cleaner','deep_clean',2),('house_cleaner','move_clean',3),
+('carpet_cleaner','carpet_cleaning',1),('carpet_cleaner','rug_cleaning',2),('carpet_cleaner','upholstery_cleaning',3),
+('window_cleaner','window_interior',1),('window_cleaner','window_exterior',2),
+('pressure_washing','pressure_wash',1),('pressure_washing','driveway_washing',2),('pressure_washing','siding_washing',3),('pressure_washing','patio_washing',4),
+('pest_control','insect_treatment',1),('pest_control','rodent_control',2),('pest_control','pest_prevention',3),
+('junk_removal','junk_removal',1),('junk_removal','furniture_removal',2),('junk_removal','debris_removal',3),('junk_removal','property_cleanout',4),
+('organizer','home_organization',1),('organizer','closet_organization',2),('organizer','garage_organization',3),('organizer','storage_organization',4),
+('landscaper','lawn_cut',1),('landscaper','landscaping',2),('landscaper','planting',3),
+('tree_service','tree_trimming',1),('tree_service','tree_removal',2),('tree_service','stump_grinding',3),
+('gutter','gutter_clean',1),('gutter','gutter_repair',2),('gutter','gutter_maintenance',3),
+('pool','pool_cleaning',1),('pool','pool_equipment',2),
+('painter','interior_painting',1),('painter','exterior_painting',2),
+('carpenter','woodwork',1),('carpenter','cabinetry',2),('carpenter','shelving',3),
+('flooring','hardwood_flooring',1),('flooring','laminate_flooring',2),('flooring','tile_flooring',3),('flooring','carpet_flooring',4),
+('roofing','roof_inspection',1),('roofing','roof_repair',2),('roofing','roof_maintenance',3),
+('drywall','drywall_patching',1),('drywall','drywall_install',2),('drywall','drywall_repair',3),
+('home_tech','wifi_setup',1),('home_tech','smart_home',2),('home_tech','camera_install',3),('home_tech','tv_mount',4),
+('mover','moving_labor',1),('mover','furniture_moving',2),('mover','packing',3)
+on conflict(service_id) do update set type_id=excluded.type_id,sort_order=excluded.sort_order;
+-- A service without a price is not shown by the older live site, which would print $0.
+alter policy oc_catalog_public_read on public.oc_service_catalog using (is_active and base_price>0);
+
 -- 1. Launch registry. Empty on purpose: nothing is bookable until the founder opens it.
 create table if not exists public.oc_service_launch(
-  service_id text primary key references public.oc_service_catalog(id),
+  service_id text primary key references public.oc_provider_type_services(service_id), -- only services on the starting list can be opened
   is_open boolean not null default false,
   opened_by text, opened_at timestamptz, note text,
   updated_at timestamptz not null default now()
@@ -48,7 +177,7 @@ begin
   v_rate:=coalesce(private.oc_surge_for_point(p_lat,p_lng),1.00);
   v_sub:=round(round(round(s.base_price*100)*v_units)*v_rate)::integer;
   v_tax:=round(v_sub*coalesce((private.oc_zone_for_point(p_lat,p_lng)).tax_rate_percent,0)/100.0)::integer;
-  return jsonb_build_object('unit',s.pricing_unit,'units',round(v_units,2),'base_price',s.base_price,'busy_rate',v_rate,'subtotal',v_sub/100.0,'tax',v_tax/100.0,'total',(v_sub+v_tax)/100.0,'estimate',s.pricing_unit='starting');
+  return jsonb_build_object('unit',s.pricing_unit,'units',round(v_units,2),'base_price',s.base_price,'busy_rate',v_rate,'subtotal',v_sub/100.0,'tax',v_tax/100.0,'total',(v_sub+v_tax)/100.0,'estimate',s.pricing_unit='starting','needs_price',s.base_price=0);
 end $function$;
 create or replace function public.oc_quote_service(p_service_id text,p_lat double precision,p_lng double precision) returns jsonb
 language sql stable security definer set search_path to 'pg_catalog','public','private' as $$ select private.oc_quote(p_service_id,p_lat,p_lng) $$;
@@ -239,7 +368,7 @@ begin
       'bookings_open',(select count(*) from public.oc_bookings where status in ('pending','matching','assigned','en_route','on_site','working')),
       'bookings_searching',(select count(*) from public.oc_bookings where provider_id is null and status in ('pending','matching')),
       'completed_today',(select count(*) from public.oc_bookings where status='completed' and completed_at>=v_day),
-      'services_open',(select count(*) from public.oc_service_launch where is_open),'services_total',(select count(*) from public.oc_service_catalog where is_active)),
+      'services_open',(select count(*) from public.oc_service_launch where is_open),'services_total',(select count(*) from public.oc_provider_type_services t join public.oc_service_catalog c on c.id=t.service_id and c.is_active)),
     'bookings',(select coalesce(jsonb_agg(to_jsonb(x) order by x.open desc,x.created_at desc),'[]') from (
       select b.id,b.service_name,b.status,b.service_city city,b.lat,b.lng,b.created_at,b.scheduled_at,b.match_radius_miles,b.providers_notified,
         b.status in ('pending','matching','assigned','en_route','on_site','working') open,
@@ -269,24 +398,47 @@ begin
 end $function$;
 
 -- Admin dashboard: see every service and open or close it. Owner and admin operators only; every change is recorded.
-create table if not exists public.oc_service_launch_log(id bigint generated always as identity primary key,service_id text not null,is_open boolean not null,changed_by text not null,changed_at timestamptz not null default now());
+create table if not exists public.oc_service_launch_log(id bigint generated always as identity primary key,service_id text not null,is_open boolean not null,note text,changed_by text not null,changed_at timestamptz not null default now());
 alter table public.oc_service_launch_log enable row level security; revoke all on public.oc_service_launch_log from anon,authenticated; grant all on public.oc_service_launch_log to service_role;
 create or replace function public.oc_ops_launch_list() returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog','public','private' as $function$
 begin
   if not private.is_marketplace_operator(auth.uid()) then raise exception 'Operator access required' using errcode='42501'; end if;
-  return (select jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'category',c.name,'price',s.base_price,'unit',s.pricing_unit,'open',coalesce(l.is_open,false),'opened_by',l.opened_by,'ready',(select count(*) from public.oc_provider_services ps where ps.service_id=s.id and ps.is_active and private.oc_provider_service_dispatch_ready(ps.provider_id,s.id))) order by c.sort_order,s.sort_order)
-    from public.oc_service_catalog s join public.oc_service_categories c on c.id=s.category_id left join public.oc_service_launch l on l.service_id=s.id where s.is_active);
+  return (select jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'type_id',t.id,'type',t.name,'group',t.group_name,'price',s.base_price,'unit',s.pricing_unit,'minutes',s.duration_minutes,'open',coalesce(l.is_open,false),'opened_by',l.opened_by,'ready',(select count(*) from public.oc_provider_services ps where ps.service_id=s.id and ps.is_active and private.oc_provider_service_dispatch_ready(ps.provider_id,s.id))) order by t.sort_order,m.sort_order)
+    from public.oc_provider_type_services m join public.oc_provider_types t on t.id=m.type_id join public.oc_service_catalog s on s.id=m.service_id left join public.oc_service_launch l on l.service_id=s.id where s.is_active);
 end $function$;
 create or replace function public.oc_ops_set_service_open(p_service_id text,p_open boolean) returns boolean language plpgsql security definer set search_path to 'pg_catalog','public','private' as $function$
 declare v_email text;
 begin
   select email into v_email from private.marketplace_operators where auth_id=auth.uid() and is_active and access_level in('owner','admin');
   if v_email is null then raise exception 'Owner or admin access required' using errcode='42501'; end if;
-  if p_open is null or not exists(select 1 from public.oc_service_catalog where id=p_service_id and is_active) then raise exception 'Service not found'; end if;
+  if p_open is null or not exists(select 1 from public.oc_provider_type_services m join public.oc_service_catalog c on c.id=m.service_id and c.is_active where m.service_id=p_service_id) then raise exception 'This service is not on the starting list.'; end if;
   insert into public.oc_service_launch(service_id,is_open,opened_by) values(p_service_id,p_open,v_email) on conflict(service_id) do update set is_open=excluded.is_open,opened_by=excluded.opened_by;
   insert into public.oc_service_launch_log(service_id,is_open,changed_by) values(p_service_id,p_open,v_email);
   return p_open;
 end $function$;
+-- Open or close every service for one provider type at once.
+create or replace function public.oc_ops_set_type_open(p_type_id text,p_open boolean) returns integer language plpgsql security definer set search_path to 'pg_catalog','public','private' as $function$
+declare r record; n integer:=0;
+begin
+  for r in select m.service_id from public.oc_provider_type_services m join public.oc_service_catalog c on c.id=m.service_id and c.is_active left join public.oc_service_launch l on l.service_id=m.service_id where m.type_id=p_type_id and coalesce(l.is_open,false) is distinct from p_open loop
+    perform public.oc_ops_set_service_open(r.service_id,p_open); n:=n+1; end loop;
+  return n;
+end $function$;
+-- Set a price, or 0 to go back to "the provider confirms the price".
+create or replace function public.oc_ops_set_service_price(p_service_id text,p_price numeric,p_unit text) returns boolean language plpgsql security definer set search_path to 'pg_catalog','public','private' as $function$
+declare v_email text;
+begin
+  select email into v_email from private.marketplace_operators where auth_id=auth.uid() and is_active and access_level in('owner','admin');
+  if v_email is null then raise exception 'Owner or admin access required' using errcode='42501'; end if;
+  if not exists(select 1 from public.oc_provider_type_services where service_id=p_service_id) then raise exception 'This service is not on the starting list.'; end if;
+  if p_unit is null or p_unit not in('flat','hourly','starting') then raise exception 'Choose flat, hourly or starting price.'; end if;
+  if p_price is null or (p_price<>0 and p_price not between 5 and 50000) then raise exception 'Enter a price between $5 and $50,000.'; end if;
+  update public.oc_service_catalog set base_price=round(p_price,2),pricing_unit=case when p_price=0 then 'starting' else p_unit end,duration_minutes=case when p_unit='hourly' then coalesce(duration_minutes,60) else duration_minutes end,updated_at=now() where id=p_service_id;
+  insert into public.oc_service_launch_log(service_id,is_open,note,changed_by) values(p_service_id,exists(select 1 from public.oc_service_launch where service_id=p_service_id and is_open),'price '||round(p_price,2)||' '||p_unit,v_email);
+  return true;
+end $function$;
+revoke all on function public.oc_ops_set_type_open(text,boolean),public.oc_ops_set_service_price(text,numeric,text) from public,anon,authenticated;
+grant execute on function public.oc_ops_set_type_open(text,boolean),public.oc_ops_set_service_price(text,numeric,text) to authenticated,service_role;
 -- The old admin list left out the four consent answers, so Approve could never be pressed.
 create or replace function public.oc_ops_applications() returns setof public.oc_provider_applications language plpgsql stable security definer set search_path to 'pg_catalog','public','private' as $function$
 declare r public.oc_provider_applications%rowtype;
