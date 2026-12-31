@@ -1,16 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 import OnCallMarketplace from './OnCallMarketplace'
+import HOME_TYPES from './home-provider-types.json'
+const HOME_SERVICES=HOME_TYPES.flatMap(type=>type.services.map((service,index)=>({...service,key:`${type.id}:${index}`,typeId:type.id,typeName:type.name})))
 
-type Category={id:string;name:string;description?:string;icon_key?:string}
-type Service={id:string;category_id:string;name:string;description?:string;base_price:number;pricing_unit:string;duration_minutes?:number;on_demand_available:boolean}
 
-const money=(value:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number(value||0))
 
 export default function OnCallEntry(){
   const [session,setSession]=useState<any>(null)
-  const [categories,setCategories]=useState<Category[]>([])
-  const [services,setServices]=useState<Service[]>([])
+  const categories=HOME_TYPES
+  const services=HOME_SERVICES
   const [query,setQuery]=useState('')
   const [category,setCategory]=useState('all')
   const [routeCategory,setRouteCategory]=useState(()=>decodeURIComponent(location.pathname.match(/^\/services\/([^/]+)/)?.[1]||''))
@@ -27,10 +26,7 @@ export default function OnCallEntry(){
   useEffect(()=>{
     let active=true
     supabase.auth.getSession().then(({data})=>{if(active)setSession(data.session)})
-    Promise.all([
-      supabase.from('oc_service_categories').select('id,name,description,icon_key').eq('is_active',true).order('sort_order'),
-      supabase.from('oc_service_catalog').select('id,category_id,name,description,base_price,pricing_unit,duration_minutes,on_demand_available').eq('is_active',true).order('sort_order'),
-    ]).then(([cats,items])=>{if(!active)return;if(!cats.error)setCategories((cats.data||[]) as Category[]);if(!items.error)setServices((items.data||[]) as Service[])})
+
     const {data}=supabase.auth.onAuthStateChange((_event,next)=>{if(active)setSession(next)})
     return()=>{active=false;data.subscription.unsubscribe()}
   },[])
@@ -40,10 +36,10 @@ export default function OnCallEntry(){
   const filtered=useMemo(()=>{
     const needle=query.trim().toLowerCase()
     const selectedCategory=routeCategory||category
-    return services.filter(service=>(selectedCategory==='all'||service.category_id===selectedCategory)&&(!needle||`${service.name} ${service.description||''}`.toLowerCase().includes(needle)))
+    return services.filter(service=>(selectedCategory==='all'||service.typeId===selectedCategory)&&(!needle||`${service.name} ${service.typeName}`.toLowerCase().includes(needle)))
   },[services,query,category,routeCategory])
   const activeCategory=categories.find(item=>item.id===routeCategory)
-  const categoryCounts=useMemo(()=>new Map(categories.map(item=>[item.id,services.filter(service=>service.category_id===item.id).length])),[categories,services])
+  const categoryCounts=useMemo(()=>new Map(categories.map(item=>[item.id,item.services.length])),[categories,services])
   const openCategory=(id:string)=>{history.pushState({onCallInternal:true},'',`/services/${encodeURIComponent(id)}`);setRouteCategory(id);setCategory(id);setQuery('');window.scrollTo({top:0,behavior:'smooth'})}
   const goHome=()=>{history.pushState({onCallInternal:true},'','/');setRouteCategory('');setCategory('all');setQuery('');window.scrollTo({top:0,behavior:'smooth'})}
   const goBack=()=>history.state?.onCallInternal?history.back():goHome()
@@ -77,18 +73,18 @@ export default function OnCallEntry(){
     `}</style>
     <header className="oce-top"><div className="oce-wrap">
       <nav className="oce-nav"><button className="oce-logo" onClick={goHome}><i>OC</i><span>ON CALL</span></button><div className="oce-nav-actions"><button className="oce-ghost" onClick={()=>location.assign('/apply')}>Become a provider</button><button className="oce-solid" onClick={()=>openAuth()}>Sign in</button></div></nav>
-      {routeCategory?<div className="oce-category-hero"><button className="oce-back" onClick={goBack}>‹ Back</button><div className="oce-kicker">ON CALL · SERVICE CATEGORY</div><h1>{activeCategory?.name||'Services'}</h1><p>{activeCategory?.description||'Choose the service you need and continue to secure booking.'}</p><div className="oce-search"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={`Search ${activeCategory?.name||'services'}…`}/><button>Search</button></div></div>:<div className="oce-hero"><div className="oce-kicker">72 SERVICES · ORGANIZED FOR YOU</div><h1>Everyday life.<br/>Handled.</h1><p>Start with a category, then choose the exact service you need. Every booking keeps its own focused flow.</p></div>}
+      {routeCategory?<div className="oce-category-hero"><button className="oce-back" onClick={goBack}>‹ Back</button><div className="oce-kicker">ON CALL · SERVICE CATEGORY</div><h1>{activeCategory?.name||'Services'}</h1><p>Browse services for this profession. Booking depends on verified provider coverage.</p><div className="oce-search"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={`Search ${activeCategory?.name||'services'}…`}/><button>Search</button></div></div>:<div className="oce-hero"><div className="oce-kicker">{services.length} HOME SERVICES · ORGANIZED BY PROFESSION</div><h1>Your home.<br/>Handled.</h1><p>Start with a home service professional, then choose what you need done.</p></div>}
     </div></header>
 
     <main className="oce-main">
-      {!routeCategory&&<><div className="oce-statbar"><div className="oce-stat"><strong>{categories.length||12}</strong><span>ORGANIZED CATEGORIES</span></div><div className="oce-stat"><strong>{services.length||72}</strong><span>LIVE SERVICE TYPES</span></div><div className="oce-stat"><strong>10</strong><span>LAUNCH MARKETS</span></div></div><section className="oce-section"><div className="oce-title"><div><h2>What do you need?</h2><small>Choose one category to open its service page</small></div></div><div className="oce-category-grid">{categories.map(item=><button key={item.id} className="oce-category-card" onClick={()=>openCategory(item.id)}><span>{String(categoryCounts.get(item.id)||0).padStart(2,'0')}</span><h3>{item.name}</h3><p>{item.description||'Verified help for your everyday needs.'}</p><b>View services →</b></button>)}</div></section></>}
+      {!routeCategory&&<><div className="oce-statbar"><div className="oce-stat"><strong>{categories.length}</strong><span>PROVIDER TYPES</span></div><div className="oce-stat"><strong>{services.length}</strong><span>SERVICE SELECTIONS</span></div><div className="oce-stat"><strong>8</strong><span>ATLANTA TARGET TERRITORIES</span></div></div><section className="oce-section" id="services"><div className="oce-title"><div><h2>What do you need?</h2><small>Choose a home service professional</small></div></div><div className="oce-category-grid">{categories.map(item=><button key={item.id} className="oce-category-card" onClick={()=>openCategory(item.id)}><span>{String(categoryCounts.get(item.id)||0).padStart(2,'0')}</span><h3>{item.name}</h3><p>{item.services.slice(0,3).map(service=>service.name).join(' · ')}</p><b>View services →</b></button>)}</div></section></>}
 
-      {routeCategory&&<section className="oce-section" id="services"><div className="oce-title"><div><h2>{query?'Search results':activeCategory?.name||'Services'}</h2><small>{filtered.length} services in this category</small></div></div>{filtered.length?<div className="oce-grid">{filtered.map(service=><button key={service.id} className="oce-card" onClick={()=>openAuth(service.name)}><div className="oce-card-top"><h3>{service.name}</h3><span className="oce-price">{money(service.base_price)}</span></div><p>{service.description}</p><span className="oce-meta">{service.on_demand_available?'On demand + scheduled':'Scheduled'} · {service.pricing_unit}</span></button>)}</div>:<div className="oce-empty">No service matches that search. Try a broader term.</div>}</section>}
+      {routeCategory&&<section className="oce-section" id="services"><div className="oce-title"><div><h2>{query?'Search results':activeCategory?.name||'Services'}</h2><small>{filtered.length} services in this category</small></div></div>{filtered.length?<div className="oce-grid">{filtered.map(service=><article key={service.key} className="oce-card" style={{cursor:'default'}}><div className="oce-card-top"><h3>{service.name}</h3></div><p>{service.typeName}</p><span className="oce-meta">{service.serviceId?'Booking requires verified provider coverage':'Service setup pending'}</span></article>)}</div>:<div className="oce-empty">No service matches that search. Try a broader term.</div>}</section>}
 
       <section className="oce-provider"><div><h3>Good at something people need?</h3><p>Apply to join the ON CALL provider network. Approval and service access are verification-gated.</p></div><a href="/apply">Apply as a provider →</a></section>
     </main>
 
-    <button className="oce-mobile-cta" onClick={()=>openAuth()}>Book a service</button>
+    <button className="oce-mobile-cta" onClick={()=>document.getElementById('services')?.scrollIntoView({behavior:'smooth'})}>Browse services</button>
 
     {authOpen&&<div className="oce-auth" onMouseDown={e=>{if(e.currentTarget===e.target)setAuthOpen(false)}}><form className="oce-auth-card" onSubmit={submit}><div className="oce-auth-head"><div><h2>{selectedService?`Book ${selectedService}`:'Enter ON CALL'}</h2><div style={{fontSize:12,color:'#758197',marginTop:4}}>Your account keeps requests, status and payments in one place.</div></div><button type="button" className="oce-close" onClick={()=>setAuthOpen(false)}>×</button></div><div className="oce-seg"><button type="button" className={mode==='signin'?'active':''} onClick={()=>{setMode('signin');setError('');setNotice('')}}>Sign in</button><button type="button" className={mode==='signup'?'active':''} onClick={()=>{setMode('signup');setError('');setNotice('')}}>Create account</button></div>{mode==='signup'&&<label>Full name<input required minLength={2} value={name} onChange={e=>setName(e.target.value)} autoComplete="name"/></label>}<label>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label><label>Password<input required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode==='signin'?'current-password':'new-password'}/></label>{notice&&<div className="oce-message">{notice}</div>}{error&&<div className="oce-message oce-error">{error}</div>}<button className="oce-submit" disabled={busy}>{busy?'Connecting…':mode==='signin'?'Continue to ON CALL':'Create my account'}</button></form></div>}
   </div>

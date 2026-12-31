@@ -37,7 +37,7 @@ export default function MarketplaceTruthHost(){
       })
 
       const mobileCta=document.querySelector<HTMLButtonElement>('.oce-mobile-cta')
-      if(mobileCta)mobileCta.textContent=hasVerifiedSupply?'Choose a covered service':'Browse services'
+      if(mobileCta)mobileCta.textContent='Browse services'
 
       if(activeZones!==null&&activeZones>0){
         for(const stat of document.querySelectorAll<HTMLElement>('.oce-statbar .oce-stat')){

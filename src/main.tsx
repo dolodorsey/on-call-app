@@ -24,7 +24,6 @@ import './on-call-reference-upgrade.css'
 import './on-call-app-contract.css'
 import OnCallEntry from './OnCallEntry'
 import OnCallShellControl from './OnCallShellControl'
-import OnCallSubcategoryRestoreHost from './OnCallSubcategoryRestoreHost'
 import OnCallEnhancementHost from './OnCallEnhancementHost'
 import OnCallVisualUpgradeHost from './OnCallVisualUpgradeHost'
 import CustomerOperationsHost from './CustomerOperationsHost'
@@ -118,7 +117,7 @@ ReactDOM.createRoot(rootElement).render(
               <Suspense fallback={<RouteLoading />}>
                 {isProviderApplication ? <><ProviderApplicationActivationLinkHost/><ProviderApply/></> : <><ProviderActivationAccessHost/><ProviderCommand/><ProviderVerificationReadinessHost/><ProviderRealtimeBridge/><ProviderIssueHost/><ProviderMatchHost/><ProviderNoShowHost/><ProviderReliabilityHost/><ProviderCustomerTrustHost/></>}
               </Suspense>
-            ) : <><OnCallEntry/><OnCallShellControl/><OnCallSubcategoryRestoreHost/><CustomerCoverageStatusHost/><CustomerRealtimeBridge/><OnCallEnhancementHost/><CustomerOperationsHost/><CustomerCancellationHost/><CustomerSettlementReviewHost/><CustomerProfileToolsHost/><CustomerReceiptHost/><ShareTrackingHost/></>}
+            ) : <><OnCallEntry/><OnCallShellControl/><CustomerCoverageStatusHost/><CustomerRealtimeBridge/><OnCallEnhancementHost/><CustomerOperationsHost/><CustomerCancellationHost/><CustomerSettlementReviewHost/><CustomerProfileToolsHost/><CustomerReceiptHost/><ShareTrackingHost/></>}
           </>}
         </>}
       </div>
